@@ -16,12 +16,13 @@ import { COUNTRY_QUIZZES } from "@/quizzes/countries/data";
 import { FLAG_QUIZZES } from "@/quizzes/flags/data";
 import { CAPITAL_QUIZZES } from "@/quizzes/capitals/data";
 import { FIND_QUIZZES } from "@/quizzes/find/data";
+import { STATE_QUIZZES } from "@/quizzes/states/data";
 import { UPDATES, VERSION } from "@/lib/updates";
 import styles from "./home.module.css";
 
 /* The landing page. Everything here is worked out at build time. */
 
-const quizCount = COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + 1;
+const quizCount = COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + STATE_QUIZZES.length + 1;
 const answerCount =
   COUNTRY_QUIZZES.reduce((n, q) => n + q.countries.length + (q.extra?.places.length ?? 0), 0) +
   CITY_QUIZZES.reduce((n, q) => n + q.cities.length, 0) +

@@ -12,6 +12,16 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "2.2.00",
+    date: "2026-11-21",
+    title: "US state quizzes",
+    notes: [
+      "New US States quiz: type all 50 states onto a blank map, filling in as you go.",
+      "New Find the State quiz: a state is named and you click it, with three tries each, scored on accuracy.",
+      "Fixed: the ring games could say a city was in an earlier ring when it wasn't. When two cities share a name (Lagos in Nigeria and in Portugal), the game now assumes you mean the bigger one, not the nearer one.",
+    ],
+  },
+  {
     version: "2.1.00",
     date: "2026-11-21",
     title: "Expedition, rebuilt",

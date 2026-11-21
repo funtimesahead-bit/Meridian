@@ -203,13 +203,17 @@ export function readGuess(
 
   const known = data.byKey.get(key);
   if (known?.length) {
-    const nearest = known
+    // Several cities can share a name (Lagos in Nigeria and in Portugal).
+    // Assume the player means the biggest one, not whichever is nearest:
+    // picking the nearest told players a city was "in an earlier ring" when
+    // the one they meant was really outside it.
+    const meant = known
       .map((city) => ({
         city,
         km: distanceKm(game.centre.lon, game.centre.lat, city.lon, city.lat),
       }))
-      .sort((a, b) => a.km - b.km)[0];
-    return { kind: "elsewhere", ...nearest };
+      .sort((a, b) => b.city.population - a.city.population || a.km - b.km)[0];
+    return { kind: "elsewhere", ...meant };
   }
 
   // Not an exact name anywhere: forgive a small typo of a city in the ring.

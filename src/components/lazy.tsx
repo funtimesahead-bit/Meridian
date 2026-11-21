@@ -85,6 +85,11 @@ export const LazyEuropeHistory = dynamic(() => import("@/learn/europe-history/Eu
   loading: Loading,
 });
 
+export const LazyStateQuiz = dynamic(() => import("@/quizzes/states/StateQuiz"), {
+  ssr: false,
+  loading: Loading,
+});
+
 export const LazyFindQuiz = dynamic(() => import("@/quizzes/find/FindQuiz"), {
   ssr: false,
   loading: Loading,

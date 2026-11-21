@@ -28,7 +28,9 @@ export type MapShape = {
   id: string;
   /** One object, or several whose outlines are combined (used for ring bands). */
   geo: GeoPermissibleObjects | GeoPermissibleObjects[];
-  style: "ring" | "ringFaint" | "band" | "line" | "outline";
+  /** "region" fills the shape like a country, coloured by `tone`, with a border. */
+  style: "ring" | "ringFaint" | "band" | "line" | "outline" | "region";
+  tone?: Tone;
 };
 
 export type MapMarker = {
@@ -402,7 +404,11 @@ export default function MapCanvas({
       shapes?.map((shape) => {
         const parts = Array.isArray(shape.geo) ? shape.geo : [shape.geo];
         const d = parts.map((geo) => scene.finePath(geo) ?? "").join(" ");
-        return <path key={shape.id} d={d} className={styles[`shape-${shape.style}`]} />;
+        const className =
+          shape.style === "region"
+            ? `${styles.country} ${styles[`fill-${shape.tone ?? "plain"}`]} ${styles.bordered}`
+            : styles[`shape-${shape.style}`];
+        return <path key={shape.id} d={d} className={className} />;
       }),
     [shapes, scene],
   );
