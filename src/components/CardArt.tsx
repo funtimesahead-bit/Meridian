@@ -9,10 +9,10 @@ const DIM_DOTS: [number, number][] = [
 const AMBER = "#f6b73c";
 const DIM = "#3a4c62";
 
-export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "borders" | "route" | "trail" | "quickfire" | "ranks" | "history" | "outline" | "capital" | "sprint" | "neighbours" | "north" | "unfurl" | "daynight" }) {
+export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "borders" | "route" | "trail" | "quickfire" | "ranks" | "history" | "outline" | "capital" | "sprint" | "neighbours" | "north" | "unfurl" | "daynight" | "higher" | "distance" | "pairs" | "dossier" | "flashcards" | "atlas" }) {
   return (
     <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {kind !== "borders" && kind !== "route" && kind !== "ranks" && kind !== "history" && kind !== "outline" && kind !== "neighbours" && kind !== "unfurl" && kind !== "daynight" &&
+      {kind !== "borders" && kind !== "route" && kind !== "ranks" && kind !== "history" && kind !== "outline" && kind !== "neighbours" && kind !== "unfurl" && kind !== "daynight" && kind !== "pairs" && kind !== "dossier" && kind !== "flashcards" && kind !== "atlas" &&
         DIM_DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" fill={DIM} />)}
 
       {kind === "dot" && (
@@ -253,6 +253,81 @@ export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "bo
           {[[200, 100], [262, 112], [214, 44]].map(([x, y]) => (
             <circle key={`${x}-${y}`} cx={x} cy={y} r="2.5" fill={AMBER} />
           ))}
+        </>
+      )}
+
+      {kind === "higher" && (
+        <>
+          <rect x="52" y="34" width="96" height="92" rx="10" fill="#18212c" stroke="#32425a" />
+          <rect x="172" y="34" width="96" height="92" rx="10" fill="#18212c" stroke={AMBER} />
+          <rect x="66" y="56" width="68" height="8" rx="4" fill="#c9d3df" />
+          <rect x="74" y="74" width="52" height="12" rx="4" fill={AMBER} />
+          <rect x="186" y="56" width="68" height="8" rx="4" fill="#c9d3df" />
+          <text x="220" y="96" textAnchor="middle" fontSize="26" fontWeight="800" fill={AMBER}>?</text>
+          <path d="M160 64 l9 12 h-18 z" fill="#4ade80" />
+          <path d="M160 100 l9 -12 h-18 z" fill="#f87171" />
+        </>
+      )}
+
+      {kind === "distance" && (
+        <>
+          <path d="M70 108 Q160 20 250 92" fill="none" stroke={AMBER} strokeWidth="2.5" strokeDasharray="6 6" />
+          <circle cx="70" cy="108" r="7" fill="#e8edf2" />
+          <circle cx="250" cy="92" r="7" fill="#e8edf2" />
+          <rect x="70" y="134" width="180" height="4" rx="2" fill="#32425a" />
+          <rect x="70" y="134" width="112" height="4" rx="2" fill={AMBER} />
+          <circle cx="182" cy="136" r="7" fill={AMBER} />
+        </>
+      )}
+
+      {kind === "pairs" && (
+        <>
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i} transform={`translate(${52 + i * 58} ${i % 2 ? 50 : 36}) rotate(${(i - 1.5) * 4})`}>
+              <rect width="48" height="68" rx="7" fill={i === 1 || i === 2 ? "#1f3a2b" : "#1c2733"} stroke={i === 1 || i === 2 ? "#4ade80" : "#32425a"} />
+              {i === 1 && (
+                <g transform="translate(9 22)">
+                  <rect width="30" height="7" fill="#0055a4" />
+                  <rect y="7" width="30" height="7" fill="#f4f4f4" />
+                  <rect y="14" width="30" height="7" fill="#e1000f" />
+                </g>
+              )}
+              {i === 2 && <rect x="9" y="30" width="30" height="7" rx="3" fill="#e8edf2" />}
+              {(i === 0 || i === 3) && <circle cx="24" cy="34" r="8" fill={AMBER} opacity="0.25" />}
+            </g>
+          ))}
+        </>
+      )}
+
+      {kind === "dossier" && (
+        <>
+          <rect x="88" y="22" width="144" height="120" rx="6" fill="#d9c49a" />
+          <rect x="88" y="22" width="60" height="14" rx="4" fill="#c8b083" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x="104" y={50 + i * 20} width={[96, 70, 110, 84][i]} height="9" rx="2" fill={i < 2 ? "#5b4a2e" : "#1b1408"} />
+          ))}
+          <text x="208" y="128" textAnchor="middle" fontSize="15" fontWeight="800" fill="#b3332a" transform="rotate(-12 208 128)">?</text>
+        </>
+      )}
+
+      {kind === "flashcards" && (
+        <>
+          <rect x="96" y="40" width="128" height="86" rx="10" fill="#1c2733" stroke="#32425a" transform="rotate(-6 160 83)" />
+          <rect x="96" y="36" width="128" height="86" rx="10" fill="#18212c" stroke={AMBER} />
+          <rect x="120" y="62" width="80" height="10" rx="4" fill="#e8edf2" />
+          <rect x="132" y="84" width="56" height="8" rx="4" fill={AMBER} opacity="0.7" />
+        </>
+      )}
+
+      {kind === "atlas" && (
+        <>
+          <circle cx="160" cy="80" r="58" fill="#0d2238" stroke="#32425a" />
+          <path d="M120 56 q20 -16 40 -4 q14 10 30 2 q12 18 -4 30 q-18 8 -26 26 q-22 4 -30 -16 q-14 -18 -10 -38z" fill="#35475c" />
+          <path d="M150 68 q10 -6 18 2 q4 10 -6 14 q-12 2 -12 -16z" fill={AMBER} />
+          <rect x="226" y="40" width="64" height="80" rx="8" fill="#18212c" stroke="#32425a" />
+          <rect x="236" y="52" width="26" height="17" fill="#3d7cc4" />
+          <rect x="236" y="78" width="44" height="6" rx="3" fill="#c9d3df" />
+          <rect x="236" y="92" width="34" height="6" rx="3" fill="#4ade80" />
         </>
       )}
 

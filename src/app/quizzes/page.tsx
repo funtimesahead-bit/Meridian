@@ -10,6 +10,8 @@ import { FLAG_QUIZZES, findFlagQuiz } from "@/quizzes/flags/data";
 import { CAPITAL_QUIZZES, findCapitalQuiz } from "@/quizzes/capitals/data";
 import { FIND_QUIZZES } from "@/quizzes/find/data";
 import { STATE_QUIZZES } from "@/quizzes/states/data";
+import { NAME_FLAG_QUIZZES } from "@/quizzes/name-flag/data";
+import { COUNTRY_RANK_QUIZZES } from "@/quizzes/cities/data";
 
 const STATE_CAPITALS = findCapitalQuiz("capitals-of-us-states")!;
 const STATE_FLAGS = findFlagQuiz("flags-of-us-states")!;
@@ -21,7 +23,7 @@ export default function QuizzesPage() {
     <main className="page">
       <div className="page-head">
         <p className="page-head__eyebrow">
-          {COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + STATE_QUIZZES.length + 1} quizzes
+          {COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + STATE_QUIZZES.length + NAME_FLAG_QUIZZES.length + COUNTRY_RANK_QUIZZES.length + 1} quizzes
         </p>
         <h1>Quizzes</h1>
         <p>
@@ -208,6 +210,55 @@ export default function QuizzesPage() {
               </div>
               <div className="game-card__foot">
                 <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} percent />
+                <span className="play-pill">Start</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <h2 className="section-title">Name the Flag</h2>
+      <p className="section-note">One flag at a time: type whose it is. Skip if you are stuck, but it scores nothing.</p>
+      <div className="card-grid">
+        {NAME_FLAG_QUIZZES.map((quiz) => (
+          <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
+            <div className="game-card__art">
+              <FlagArt srcs={quiz.flags.filter((_, i) => i % Math.max(1, Math.floor(quiz.flags.length / 6)) === 3 % Math.max(1, Math.floor(quiz.flags.length / 6))).map((f) => f.src)} />
+            </div>
+            <div className="game-card__body">
+              <h2 className="game-card__title">{quiz.title}</h2>
+              <p className="game-card__blurb">{quiz.blurb}</p>
+              <div className="tag-row">
+                <span className="tag">{quiz.flags.length} flags</span>
+                <span className="tag">Typing</span>
+              </div>
+              <div className="game-card__foot">
+                <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} />
+                <span className="play-pill">Start</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <h2 className="section-title">Biggest Countries</h2>
+      <p className="section-note">The top 20 by area and by population, with the sizes shown as clues.</p>
+      <div className="card-grid">
+        {COUNTRY_RANK_QUIZZES.map((quiz) => (
+          <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
+            <div className="game-card__art">
+              <ContinentArt scene="world" dots={quiz.cities.map((c) => [c.lon, c.lat] as [number, number])} />
+            </div>
+            <div className="game-card__body">
+              <h2 className="game-card__title">{quiz.title}</h2>
+              <p className="game-card__blurb">{quiz.blurb}</p>
+              <div className="tag-row">
+                <span className="tag">Top 20</span>
+                <span className="tag">{quiz.unit === "area" ? "Area" : "Population"}</span>
+                <span className="tag">Map optional</span>
+              </div>
+              <div className="game-card__foot">
+                <GameBest scoreKey={`cities-${quiz.slug}`} />
                 <span className="play-pill">Start</span>
               </div>
             </div>

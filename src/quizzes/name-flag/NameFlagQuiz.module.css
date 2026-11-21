@@ -1,0 +1,54 @@
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 18px 18px;
+  background:
+    radial-gradient(70% 70% at 50% 30%, rgb(61 124 196 / 0.12), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.flag {
+  height: min(240px, 42vw);
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 14px 40px rgb(0 0 0 / 0.4);
+  animation: rise 260ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.answer {
+  min-height: 1.4em;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.right {
+  border-color: var(--good);
+}
+
+.right .answer {
+  color: var(--good);
+}
+
+.skipped {
+  border-color: var(--bad);
+}
+
+.skipped .answer {
+  color: var(--bad);
+}

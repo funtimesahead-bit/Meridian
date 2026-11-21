@@ -5,6 +5,7 @@ import { ExpeditionCard } from "@/components/ExpeditionCard";
 import { LazyHeroGlobe } from "@/components/lazy";
 import { OutlineCard } from "@/components/OutlineCard";
 import { UnfurlCard } from "@/components/UnfurlCard";
+import { DossierCard } from "@/components/DossierCard";
 import { YourProgress } from "@/components/home/YourProgress";
 import { BROAD_PROMPTS } from "@/dailies/expedition/broad";
 import { OPEN_PROMPTS } from "@/dailies/expedition/open";
@@ -17,12 +18,14 @@ import { FLAG_QUIZZES } from "@/quizzes/flags/data";
 import { CAPITAL_QUIZZES } from "@/quizzes/capitals/data";
 import { FIND_QUIZZES } from "@/quizzes/find/data";
 import { STATE_QUIZZES } from "@/quizzes/states/data";
+import { NAME_FLAG_QUIZZES } from "@/quizzes/name-flag/data";
+import { COUNTRY_RANK_QUIZZES } from "@/quizzes/cities/data";
 import { UPDATES, VERSION } from "@/lib/updates";
 import styles from "./home.module.css";
 
 /* The landing page. Everything here is worked out at build time. */
 
-const quizCount = COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + STATE_QUIZZES.length + 1;
+const quizCount = COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.length + CAPITAL_QUIZZES.length + FIND_QUIZZES.length + STATE_QUIZZES.length + NAME_FLAG_QUIZZES.length + COUNTRY_RANK_QUIZZES.length + 1;
 const answerCount =
   COUNTRY_QUIZZES.reduce((n, q) => n + q.countries.length + (q.extra?.places.length ?? 0), 0) +
   CITY_QUIZZES.reduce((n, q) => n + q.cities.length, 0) +
@@ -107,6 +110,7 @@ export default function Home() {
           <OutlineCard titleTag="h3" />
           <ExpeditionCard />
           <UnfurlCard titleTag="h3" />
+          <DossierCard titleTag="h3" />
           <Link href="/quizzes/quick-fire" className="game-card">
             <div className="game-card__art">
               <CardArt kind="quickfire" />
@@ -249,7 +253,7 @@ export default function Home() {
         </Link>
         <Link href="/learn/day-night" className={`${styles.learn} ${styles.learnNext}`}>
           <div className={styles.learnText}>
-            <p className={styles.kicker}>New in Learn</p>
+            <p className={styles.kicker}>Learn</p>
             <h2>Day and night</h2>
             <p>
               Where is it day right now? Slide through the hours and the seasons to see the line
@@ -261,6 +265,22 @@ export default function Home() {
           </div>
           <div className={styles.learnArt} aria-hidden="true">
             <CardArt kind="daynight" />
+          </div>
+        </Link>
+        <Link href="/learn/atlas" className={`${styles.learn} ${styles.learnNext}`}>
+          <div className={styles.learnText}>
+            <p className={styles.kicker}>New in Learn</p>
+            <h2>The Atlas</h2>
+            <p>
+              Click any country for its flag, capital, neighbours and biggest cities, then hop
+              across a border to the next. Or drill capitals and flags with the new flashcards.
+            </p>
+            <span className={styles.primary}>
+              Open the atlas <span aria-hidden="true">→</span>
+            </span>
+          </div>
+          <div className={styles.learnArt} aria-hidden="true">
+            <CardArt kind="atlas" />
           </div>
         </Link>
       </section>

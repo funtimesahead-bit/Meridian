@@ -14,8 +14,8 @@ type Phase = "ready" | "playing" | "done";
 type Mode = "map" | "list";
 
 const MODES: { id: Mode; label: string; note: string }[] = [
-  { id: "map", label: "With map", note: "Every city is marked from the start" },
-  { id: "list", label: "No map", note: "Just the list and the populations" },
+  { id: "map", label: "With map", note: "Every answer is marked from the start" },
+  { id: "list", label: "No map", note: "Just the list and the clues" },
 ];
 
 function allowedTypos(length: number): number {
@@ -24,13 +24,17 @@ function allowedTypos(length: number): number {
   return 2;
 }
 
-function formatMillions(m: number): string {
+function formatMillions(m: number, unit: "people" | "area" = "people"): string {
+  if (unit === "area") return `${m.toFixed(2)}M km²`;
+  if (m >= 1000) return `${(m / 1000).toFixed(2)}B`;
+  if (m >= 100) return `${Math.round(m)}M`;
   return m < 1 ? `${Math.round(m * 1000)}k` : `${m.toFixed(1)}M`;
 }
 
 export default function CityRankQuiz({ slug }: { slug: string }) {
   const quiz = findCityQuiz(slug)!;
   const total = quiz.cities.length;
+  const noun = quiz.noun ?? "cities";
   const gameKey = `cities-${quiz.slug}`;
 
   const [mode, setMode] = useState<Mode>("map");
@@ -202,9 +206,9 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
       {phase === "ready" ? (
         <div className={styles.ready}>
           <p className={styles.lede}>
-            Name the {total} most populous cities in {quiz.region}. Their populations are
-            shown as clues; the names fill in as you get them. The stopwatch runs, but there
-            is no time limit.
+            {quiz.lede ??
+              `Name the ${total} most populous cities in ${quiz.region}. Their populations are shown as clues; the names fill in as you get them.`}{" "}
+            The stopwatch runs, but there is no time limit.
           </p>
           <div className={styles.modes} role="radiogroup" aria-label="Difficulty">
             {MODES.map((m) => (
@@ -232,8 +236,8 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
             Start
           </button>
           <p className={styles.footnote}>
-            Populations are approximate metro-area figures in millions, based on UN
-            estimates. Sources rank the bottom of the list differently.
+            {quiz.footnote ??
+              "Populations are approximate metro-area figures in millions, based on UN estimates. Sources rank the bottom of the list differently."}
           </p>
         </div>
       ) : (
@@ -250,8 +254,8 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
                   <div className={ui.revealCity}>
                     <strong>
                       {summary.result.score === total
-                        ? `All ${total} cities`
-                        : `${summary.result.score} of ${total} cities`}
+                        ? `All ${total} ${noun}`
+                        : `${summary.result.score} of ${total} ${noun}`}
                     </strong>
                     <span className={ui.revealCountry}>
                       in {formatTime(summary.result.timeMs)} · {modeLabel}
@@ -286,8 +290,8 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
                   onAnimationEnd={() => setShaking(false)}
                   value={guess}
                   onChange={(e) => onType(e.target.value)}
-                  placeholder="Type a city"
-                  aria-label="Type a city"
+                  placeholder={`Type a ${noun === "countries" ? "country" : "city"}`}
+                  aria-label={`Type a ${noun === "countries" ? "country" : "city"}`}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="words"
@@ -317,7 +321,7 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
                   borders
                   tall
                   markers={markers}
-                  ariaLabel={`Map of ${quiz.region} with the ${total} biggest cities marked`}
+                  ariaLabel={`Map of ${quiz.region} with the ${total} ${noun} marked`}
                 />
               </div>
             )}
@@ -338,7 +342,7 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
                     <span className={styles.name}>
                       {isFound || done ? city.name : <span className={styles.blank} />}
                     </span>
-                    <span className={`mono ${styles.pop}`}>{formatMillions(city.millions)}</span>
+                    <span className={`mono ${styles.pop}`}>{formatMillions(city.millions, quiz.unit)}</span>
                   </li>
                 );
               })}

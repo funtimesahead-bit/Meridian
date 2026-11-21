@@ -78,10 +78,46 @@ export default function LearnPage() {
             </div>
           </div>
         </Link>
-        <div className="soon-card">
-          <strong>Flashcards and more maps</strong>
-          <span>Coming soon.</span>
-        </div>
+        <Link href="/learn/atlas" className="game-card">
+          <div className="game-card__art">
+            <CardArt kind="atlas" />
+          </div>
+          <div className="game-card__body">
+            <h2 className="game-card__title">Atlas</h2>
+            <p className="game-card__blurb">
+              Click any country for its fact file: flag, capital, continent, land neighbours and biggest cities. Hop from neighbour to neighbour.
+            </p>
+            <div className="tag-row">
+              <span className="tag">Interactive map</span>
+              <span className="tag">Every country</span>
+            </div>
+            <div className="game-card__foot">
+              <span className="card-best">Explore at your own pace</span>
+              <span className="play-pill">Open</span>
+            </div>
+          </div>
+        </Link>
+        <Link href="/learn/flashcards" className="game-card">
+          <div className="game-card__art">
+            <CardArt kind="flashcards" />
+          </div>
+          <div className="game-card__body">
+            <h2 className="game-card__title">Flashcards</h2>
+            <p className="game-card__blurb">
+              Flip-cards for every capital and every flag, by continent, plus the US states. Cards you know leave the pile; the rest come back.
+            </p>
+            <div className="tag-row">
+              <span className="tag">Capitals</span>
+              <span className="tag">Flags</span>
+              <span className="tag">Self-paced</span>
+            </div>
+            <div className="game-card__foot">
+              <span className="card-best">Explore at your own pace</span>
+              <span className="play-pill">Open</span>
+            </div>
+          </div>
+        </Link>
+
       </div>
     </main>
   );

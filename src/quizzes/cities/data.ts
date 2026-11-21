@@ -24,6 +24,11 @@ export type CityQuiz = {
   region: string;
   scene: SceneId;
   cities: RankedCity[];
+  /** For quizzes that rank something other than city populations. */
+  noun?: string;
+  unit?: "people" | "area";
+  lede?: string;
+  footnote?: string;
 };
 
 function parse(lines: string): RankedCity[] {
@@ -215,6 +220,78 @@ CITY_QUIZZES.push(
   },
 );
 
+/* Countries ranked by size. Areas are total area (land and water) in
+   millions of km2; populations are 2024 estimates in millions, rounded, in
+   the style of the UN's World Population Prospects. */
+export const COUNTRY_RANK_QUIZZES: CityQuiz[] = [
+  {
+    slug: "biggest-countries-area",
+    title: "Largest Countries by Area",
+    blurb: "The 20 biggest countries in the world by area, from Russia down.",
+    region: "the world",
+    scene: "world",
+    noun: "countries",
+    unit: "area",
+    lede: "Name the 20 largest countries in the world by total area. Their sizes are shown as clues; the names fill in as you get them.",
+    footnote: "Areas are total area including inland water, in millions of km². Sources differ slightly, notably for the US and China.",
+    cities: parse(`
+      Russia | Russian Federation = 17.10 @ 61.5, 98
+      Canada = 9.98 @ 59, -105
+      United States | USA | US | America | United States of America = 9.83 @ 39.5, -98.5
+      China = 9.60 @ 35, 103
+      Brazil = 8.52 @ -10, -53
+      Australia = 7.69 @ -25, 134
+      India = 3.29 @ 22, 79
+      Argentina = 2.78 @ -35, -65
+      Kazakhstan = 2.72 @ 48, 67
+      Algeria = 2.38 @ 28, 2.6
+      DR Congo | Democratic Republic of the Congo | DRC | Congo = 2.34 @ -2.9, 23.6
+      Saudi Arabia = 2.15 @ 24, 45
+      Mexico = 1.96 @ 23.6, -102.5
+      Indonesia = 1.90 @ -2.5, 118
+      Sudan = 1.86 @ 15.5, 30
+      Libya = 1.76 @ 27, 17
+      Iran = 1.65 @ 32.4, 53.7
+      Mongolia = 1.56 @ 46.9, 103.8
+      Peru = 1.29 @ -9.2, -75
+      Chad = 1.28 @ 15.4, 18.7
+    `),
+  },
+  {
+    slug: "biggest-countries-population",
+    title: "Most Populous Countries",
+    blurb: "The 20 countries with the most people, from India and China down.",
+    region: "the world",
+    scene: "world",
+    noun: "countries",
+    unit: "people",
+    lede: "Name the 20 most populous countries in the world. Their populations are shown as clues; the names fill in as you get them.",
+    footnote: "Populations are rounded 2024 estimates in the style of the UN's World Population Prospects. The bottom of the list shifts year to year.",
+    cities: parse(`
+      India = 1441 @ 22, 79
+      China = 1410 @ 35, 103
+      United States | USA | US | America | United States of America = 341 @ 39.5, -98.5
+      Indonesia = 281 @ -2.5, 118
+      Pakistan = 245 @ 30, 70
+      Nigeria = 229 @ 9.1, 8.7
+      Brazil = 212 @ -10, -53
+      Bangladesh = 173 @ 23.7, 90.4
+      Russia | Russian Federation = 144 @ 56, 50
+      Ethiopia = 130 @ 9.1, 40.5
+      Mexico = 130 @ 23.6, -102.5
+      Japan = 124 @ 36.2, 138.3
+      Egypt = 116 @ 26.8, 30.8
+      Philippines | The Philippines = 115 @ 12.9, 121.8
+      DR Congo | Democratic Republic of the Congo | DRC | Congo = 109 @ -2.9, 23.6
+      Vietnam | Viet Nam = 101 @ 14.1, 108.3
+      Iran = 91 @ 32.4, 53.7
+      Turkey | Türkiye = 87 @ 39, 35
+      Germany = 84 @ 51.2, 10.4
+      Thailand = 72 @ 15.9, 101
+    `),
+  },
+];
+
 export function findCityQuiz(slug: string): CityQuiz | undefined {
-  return CITY_QUIZZES.find((quiz) => quiz.slug === slug);
+  return [...CITY_QUIZZES, ...COUNTRY_RANK_QUIZZES].find((quiz) => quiz.slug === slug);
 }

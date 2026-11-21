@@ -12,6 +12,21 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.0.00",
+    date: "2026-11-21",
+    title: "Eight new ways to play and learn",
+    notes: [
+      "New daily, Dossier: a mystery country revealed clue by clue, from its continent and borders down to its capital and flag. The fewer clues you need, the more it scores.",
+      "New game, Higher or Lower: is the next city bigger or smaller? See how long a streak you can build.",
+      "New game, How Far?: guess the distance between two cities on a slider. Within 5% is full marks.",
+      "New game, Pairs: a memory game matching flags to countries, or countries to capitals.",
+      "New quizzes, Name the Flag: one flag at a time, type whose it is. One for every continent and the US states.",
+      "New quizzes, Biggest Countries: name the 20 largest countries by area and the 20 most populous.",
+      "New in Learn, Atlas: click any country for its flag, capital, continent, neighbours and biggest cities, and hop across its borders.",
+      "New in Learn, Flashcards: flip-card decks for every capital and flag, by continent and for the US states.",
+    ],
+  },
+  {
     version: "2.2.01",
     date: "2026-11-21",
     title: "US section links",

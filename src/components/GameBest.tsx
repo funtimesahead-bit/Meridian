@@ -41,14 +41,14 @@ export function GameBest({
   if (bests.length === 0) {
     return <span className="card-best">Not played yet</span>;
   }
-  const [setup, top] = bests.reduce((a, b) =>
-    b[1].score / b[1].max > a[1].score / a[1].max ? b : a,
-  );
+  // Streak games save max 0: compare those on the raw score.
+  const ratio = (r: { score: number; max: number }) => (r.max ? r.score / r.max : r.score);
+  const [setup, top] = bests.reduce((a, b) => (ratio(b[1]) > ratio(a[1]) ? b : a));
   return (
     <span className="card-best">
       Best{" "}
       <strong className="mono">
-        {percent ? `${top.score}%` : `${top.score}/${top.max}`}
+        {percent ? `${top.score}%` : top.max === 0 ? `${top.score} in a row` : `${top.score}/${top.max}`}
       </strong>
       {showSetup ? ` · ${setupLabel(setup)}` : ""}
     </span>

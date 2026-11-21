@@ -1,0 +1,125 @@
+.duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 240px;
+  padding: 26px 18px;
+  text-align: center;
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(246 183 60 / 0.08), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease;
+}
+
+.country {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pop {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.caption {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.buttons {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 220px);
+  margin-top: 8px;
+}
+
+.vs {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.right {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+
+.wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.over {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.overKicker {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.overScore {
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.overScore :global(.mono) {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .duel {
+    grid-template-columns: 1fr;
+  }
+
+  .vs {
+    justify-self: center;
+  }
+
+  .card {
+    min-height: 0;
+  }
+
+  .name {
+    font-size: 24px;
+  }
+}

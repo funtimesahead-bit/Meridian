@@ -114,3 +114,38 @@ export const LazyDayNight = dynamic(() => import("@/learn/day-night/DayNight"), 
   ssr: false,
   loading: Loading,
 });
+
+export const LazyHigherLower = dynamic(() => import("@/games/higher-lower/HigherLower"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyHowFar = dynamic(() => import("@/games/how-far/HowFar"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyPairs = dynamic(() => import("@/games/pairs/Pairs"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyDossier = dynamic(() => import("@/dailies/dossier/Dossier"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyNameFlagQuiz = dynamic(() => import("@/quizzes/name-flag/NameFlagQuiz"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyFlashcards = dynamic(() => import("@/learn/flashcards/Flashcards"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyAtlas = dynamic(() => import("@/learn/atlas/Atlas"), {
+  ssr: false,
+  loading: Loading,
+});

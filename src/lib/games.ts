@@ -5,7 +5,7 @@ export type GameInfo = {
   blurb: string;
   tags: string[];
   /** Which picture the card shows. */
-  art: "dot" | "pin" | "capital" | "rings" | "ring" | "route" | "sprint" | "neighbours" | "north";
+  art: "dot" | "pin" | "capital" | "rings" | "ring" | "route" | "sprint" | "neighbours" | "north" | "higher" | "distance" | "pairs";
   /** Where the game's best scores are saved (see src/lib/scores.ts). */
   scoreKey?: string;
 };
@@ -90,5 +90,32 @@ export const GAMES: GameInfo[] = [
     tags: ["Cities", "Latitude", "Clicking"],
     art: "north",
     scoreKey: "due-north",
+  },
+  {
+    slug: "higher-or-lower",
+    title: "Higher or Lower",
+    blurb:
+      "One city's population is shown. Is the next one bigger or smaller? See how long a streak you can keep.",
+    tags: ["Cities", "Population", "Streak"],
+    art: "higher",
+    scoreKey: "higher-or-lower",
+  },
+  {
+    slug: "how-far",
+    title: "How Far?",
+    blurb:
+      "Two cities, one slider. Guess the distance between them as the crow flies; the closer you are, the more it scores.",
+    tags: ["Cities", "Distance", "Estimating"],
+    art: "distance",
+    scoreKey: "how-far",
+  },
+  {
+    slug: "pairs",
+    title: "Pairs",
+    blurb:
+      "A memory game: turn over two cards at a time and match each flag to its country, or each country to its capital.",
+    tags: ["Flags", "Capitals", "Memory"],
+    art: "pairs",
+    scoreKey: "pairs",
   },
 ];
