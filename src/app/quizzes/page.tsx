@@ -6,10 +6,13 @@ import { ContinentArt } from "@/components/ContinentArt";
 import { GameBest } from "@/components/GameBest";
 import { CITY_QUIZZES } from "@/quizzes/cities/data";
 import { COUNTRY_QUIZZES } from "@/quizzes/countries/data";
-import { FLAG_QUIZZES } from "@/quizzes/flags/data";
-import { CAPITAL_QUIZZES } from "@/quizzes/capitals/data";
+import { FLAG_QUIZZES, findFlagQuiz } from "@/quizzes/flags/data";
+import { CAPITAL_QUIZZES, findCapitalQuiz } from "@/quizzes/capitals/data";
 import { FIND_QUIZZES } from "@/quizzes/find/data";
 import { STATE_QUIZZES } from "@/quizzes/states/data";
+
+const STATE_CAPITALS = findCapitalQuiz("capitals-of-us-states")!;
+const STATE_FLAGS = findFlagQuiz("flags-of-us-states")!;
 
 export const metadata: Metadata = { title: "Quizzes" };
 
@@ -77,7 +80,7 @@ export default function QuizzesPage() {
       </div>
 
       <h2 className="section-title">US States</h2>
-      <p className="section-note">All 50 states: type them onto a blank map, or click each one as it is named.</p>
+      <p className="section-note">All 50 states: name them, find them on the map, and know their capitals and flags.</p>
       <div className="card-grid">
         {STATE_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -98,6 +101,40 @@ export default function QuizzesPage() {
             </div>
           </Link>
         ))}
+        <Link href={`/quizzes/${STATE_CAPITALS.slug}`} className="game-card">
+          <div className="game-card__art">
+            <ContinentArt scene="usa" dots={STATE_CAPITALS.entries.map((e) => [e.lon, e.lat] as [number, number])} />
+          </div>
+          <div className="game-card__body">
+            <h2 className="game-card__title">{STATE_CAPITALS.title}</h2>
+            <p className="game-card__blurb">{STATE_CAPITALS.blurb}</p>
+            <div className="tag-row">
+              <span className="tag">50 capitals</span>
+              <span className="tag">Typing</span>
+            </div>
+            <div className="game-card__foot">
+              <GameBest scoreKey={`quiz-${STATE_CAPITALS.slug}`} />
+              <span className="play-pill">Start</span>
+            </div>
+          </div>
+        </Link>
+        <Link href={`/quizzes/${STATE_FLAGS.slug}`} className="game-card">
+          <div className="game-card__art">
+            <FlagArt srcs={STATE_FLAGS.flags.filter((_, i) => i % 8 === 0).map((f) => f.src)} />
+          </div>
+          <div className="game-card__body">
+            <h2 className="game-card__title">{STATE_FLAGS.title}</h2>
+            <p className="game-card__blurb">{STATE_FLAGS.blurb}</p>
+            <div className="tag-row">
+              <span className="tag">50 flags</span>
+              <span className="tag">3 tries each</span>
+            </div>
+            <div className="game-card__foot">
+              <GameBest scoreKey={`quiz-${STATE_FLAGS.slug}`} showSetup={false} percent />
+              <span className="play-pill">Start</span>
+            </div>
+          </div>
+        </Link>
       </div>
 
       <h2 className="section-title">Find the Country</h2>

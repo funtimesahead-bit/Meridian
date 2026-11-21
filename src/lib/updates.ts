@@ -12,6 +12,14 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "2.2.01",
+    date: "2026-11-21",
+    title: "US section links",
+    notes: [
+      "The US States section on the Quizzes page now also links the state capitals and state flags quizzes, so everything about the 50 states is in one place.",
+    ],
+  },
+  {
     version: "2.2.00",
     date: "2026-11-21",
     title: "US state quizzes",
