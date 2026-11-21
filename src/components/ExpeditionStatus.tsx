@@ -19,11 +19,11 @@ function read(): string {
   const number =
     Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${FIRST_DAY}T00:00:00Z`)) / 86_400_000) + 1;
   try {
-    const raw = window.localStorage.getItem(`meridian.expedition.v1.${day}`);
+    const raw = window.localStorage.getItem(`meridian.expedition.v2.${day}`);
     const stops: { points?: number }[] = raw ? (JSON.parse(raw).stops ?? []) : [];
     if (stops.length >= STOPS) {
       const total = stops.reduce((sum, s) => sum + (s.points ?? 0), 0);
-      return `#${number} · done · ${total} pts`;
+      return `#${number} · done · ${Math.round((total * 8848) / 800).toLocaleString("en")} m`;
     }
     if (stops.length > 0) return `#${number} · stop ${stops.length + 1} of ${STOPS}`;
   } catch {

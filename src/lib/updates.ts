@@ -12,6 +12,19 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "2.1.00",
+    date: "2026-11-21",
+    title: "Expedition, rebuilt",
+    notes: [
+      "Expedition is now one long climb: every answer walks your climber up a mountain towards the 8,848 m summit, with the camera following, flags planted at each stop and the sky turning from sunset to starlight as you go higher.",
+      "Pass the tree line, the clouds, the snow line, high camp and the death zone; a perfect day reaches the summit.",
+      "Fairer rarity: an answer is now rated against the other answers, by how many people named something more popular. The favourite (Mount Fuji for volcanoes) is always Common, however many answers a question has.",
+      "46 new broad questions in the spirit of the game, like a famous bridge, something you'd find in a desert, a way to travel, a food named after a place, or any capital city.",
+      "Narrow questions such as cities of a million in one country, neighbours of a country and first letters are gone from Expedition. They stay in Quick Fire.",
+      "Coming back to a finished day replays your climb from base camp, and your shared result now shows how high you got.",
+    ],
+  },
+  {
     version: "2.0.00",
     date: "2026-11-20",
     title: "Five new ways to play",

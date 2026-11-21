@@ -1,0 +1,174 @@
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7.5;
+  min-height: 260px;
+  max-height: 460px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  isolation: isolate;
+}
+
+.skyLayer,
+.world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.milestoneText {
+  font: 600 7.5px var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  fill: #fff;
+  opacity: 0.8;
+}
+
+.summitText {
+  font: 700 7px var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  fill: #f6dca0;
+}
+
+.flagText {
+  font: 700 7px var(--font-mono, ui-monospace, monospace);
+  fill: #fff;
+}
+
+.flag {
+  animation: plant 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  transform-box: fill-box;
+}
+
+@keyframes plant {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.gain {
+  font: 800 13px var(--font-mono, ui-monospace, monospace);
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 3px;
+}
+
+/* ---- Overlays ---- */
+
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: grid;
+  gap: 1px;
+  padding: 8px 12px;
+  background: rgb(6 10 18 / 0.45);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  color: #fff;
+}
+
+.hudLabel {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.hudAlt {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.hudNext {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.meter {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 6px;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 99px;
+}
+
+.meterFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 99px;
+  background: linear-gradient(to top, #f6b73c, #ffe2a0);
+  box-shadow: 0 0 10px rgb(246 183 60 / 0.5);
+}
+
+.meterTick {
+  position: absolute;
+  left: -4px;
+  width: 14px;
+  height: 3px;
+  margin-bottom: -1.5px;
+  border-radius: 2px;
+}
+
+.toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1a1206;
+  background: #f6b73c;
+  border-radius: 99px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  animation: toast 2200ms ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    translate: -50% -10px;
+  }
+  12%,
+  80% {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% -6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .frame {
+    aspect-ratio: 4 / 3.4;
+    max-height: 360px;
+  }
+
+  .hudAlt {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag,
+  .toast {
+    animation: none;
+  }
+}

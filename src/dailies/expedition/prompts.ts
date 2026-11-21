@@ -3,6 +3,7 @@ import { SHAPE_NEIGHBOURS } from "@/lib/geo/world";
 import { worldCountry, WORLD_COUNTRIES, type Fame, type WorldCountry } from "@/lib/geo/countries";
 import type { CityData } from "@/games/rings/data";
 import { BROAD_PROMPTS } from "./broad";
+import { OPEN_PROMPTS } from "./open";
 import { applyWeightOverrides } from "./weights";
 
 /* The Expedition's prompts. Every prompt has a complete list of valid
@@ -27,7 +28,8 @@ export type Answer = {
 export type Prompt = {
   id: string;
   text: string;
-  kind: "list" | "borders" | "letter" | "cities";
+  /** "open" prompts are the broad, everyday kind the Expedition is built on. */
+  kind: "open" | "list" | "borders" | "letter" | "cities";
   /** Prompts in the same group (e.g. "rivers") never appear together. */
   group?: string;
   answers: Answer[];
@@ -372,12 +374,14 @@ export const STOPS = 8;
 /** Expedition needs room for rare answers; smaller prompts stay in Quick Fire only. */
 export const MIN_EXPEDITION_ANSWERS = 10;
 
-/** How many prompts of each kind one day may use. */
+/** How many prompts of each kind one day may use. The narrow generated
+    kinds (borders, letters, cities) stay in Quick Fire only. */
 const KIND_LIMITS: Record<Prompt["kind"], number> = {
-  list: 8,
-  borders: 2,
-  letter: 1,
-  cities: 2,
+  open: 6,
+  list: 3,
+  borders: 0,
+  letter: 0,
+  cities: 0,
 };
 
 function hash(text: string): number {
@@ -398,6 +402,7 @@ export function allPrompts(data: CityData | null): Prompt[] {
   staticPrompts ??= applyWeightOverrides([
     ...LIST_PROMPTS,
     ...BROAD_PROMPTS,
+    ...OPEN_PROMPTS,
     ...borderPrompts(),
     ...letterPrompts(),
   ]);
@@ -418,7 +423,7 @@ export function promptsForDay(day: string, data: CityData | null): Prompt[] {
     .filter((p) => p.answers.length >= MIN_EXPEDITION_ANSWERS)
     .sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
   const groups = new Set<string>();
-  const used: Record<Prompt["kind"], number> = { list: 0, borders: 0, letter: 0, cities: 0 };
+  const used: Record<Prompt["kind"], number> = { open: 0, list: 0, borders: 0, letter: 0, cities: 0 };
   const picked: Prompt[] = [];
   for (const prompt of pool) {
     if (used[prompt.kind] >= KIND_LIMITS[prompt.kind]) continue;

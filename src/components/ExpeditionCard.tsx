@@ -18,8 +18,8 @@ function CardBody({ open }: { open: boolean }) {
       <div className="game-card__body">
         <h2 className="game-card__title">Expedition</h2>
         <p className="game-card__blurb">
-          Eight stops, one answer each. Anyone can name the obvious answer; the rarer yours is,
-          the more it scores.
+          Eight broad questions, one mountain. The rarer your answer, the higher it carries
+          you. Can you reach the summit?
         </p>
         <div className="tag-row">
           <span className="tag">Daily</span>

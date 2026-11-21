@@ -52,17 +52,49 @@ export function shares(prompt: Prompt, counts: StopCounts = {}): Map<string, num
   );
 }
 
-export function tierFor(share: number): Tier {
-  if (share >= 0.2) return "common";
-  if (share >= 0.08) return "uncommon";
-  if (share >= 0.02) return "rare";
+/* Rarity is relative. An answer is rated by how many players named something
+   more popular than it, not by its own share alone: on a prompt with eighty
+   valid answers even the favourite may only get 10%, and it is still the
+   most common pick. */
+
+export type Rating = { share: number; rarity: number; points: number; tier: Tier };
+
+/** Climbing metres per point: a perfect day (8 x 100) reaches 8,848 m. */
+export const METRES_PER_POINT = 8848 / 800;
+export const metres = (points: number) => Math.round(points * METRES_PER_POINT);
+
+/**
+ * Every answer's rarity (0 = the most common, towards 1 = a deep cut): the
+ * share of players who gave a more popular answer, plus half of those who
+ * gave one exactly as popular. Equal answers always rate the same.
+ */
+export function ratings(prompt: Prompt, counts: StopCounts = {}): Map<string, Rating> {
+  const s = shares(prompt, counts);
+  const values = [...s.values()];
+  const out = new Map<string, Rating>();
+  for (const [id, share] of s) {
+    let above = 0;
+    let level = 0;
+    for (const v of values) {
+      if (v > share + 1e-12) above += v;
+      else if (Math.abs(v - share) <= 1e-12) level += v;
+    }
+    const rarity = Math.min(1, above + level / 2);
+    out.set(id, { share, rarity, points: pointsFor(rarity), tier: tierFor(rarity) });
+  }
+  return out;
+}
+
+export function tierFor(rarity: number): Tier {
+  if (rarity < 0.3) return "common";
+  if (rarity < 0.62) return "uncommon";
+  if (rarity < 0.86) return "rare";
   return "legendary";
 }
 
-/** 1% of players or fewer is worth 100; the most obvious answers about 10–15. */
-export function pointsFor(share: number): number {
-  const rarity = Math.log(1 / Math.max(share, 1e-6)) / Math.log(100);
-  return Math.round(MAX_POINTS * Math.min(1, Math.max(0.05, rarity)));
+/** The most common answer is worth 10; the rarest close to 100. */
+export function pointsFor(rarity: number): number {
+  return Math.round(10 + 90 * Math.min(1, Math.max(0, rarity)));
 }
 
 function allowedTypos(length: number): number {

@@ -7,6 +7,7 @@ import { OutlineCard } from "@/components/OutlineCard";
 import { UnfurlCard } from "@/components/UnfurlCard";
 import { YourProgress } from "@/components/home/YourProgress";
 import { BROAD_PROMPTS } from "@/dailies/expedition/broad";
+import { OPEN_PROMPTS } from "@/dailies/expedition/open";
 import { EXPEDITION_OPEN } from "@/dailies/expedition/config";
 import { CITY_POOLS } from "@/games/name-the-city/cities";
 import { GAMES } from "@/lib/games";
@@ -24,7 +25,7 @@ const quizCount = COUNTRY_QUIZZES.length + CITY_QUIZZES.length + FLAG_QUIZZES.le
 const answerCount =
   COUNTRY_QUIZZES.reduce((n, q) => n + q.countries.length + (q.extra?.places.length ?? 0), 0) +
   CITY_QUIZZES.reduce((n, q) => n + q.cities.length, 0) +
-  BROAD_PROMPTS.reduce((n, p) => n + p.answers.length, 0) +
+  [...BROAD_PROMPTS, ...OPEN_PROMPTS].reduce((n, p) => n + p.answers.length, 0) +
   Object.values(CITY_POOLS).reduce((n, pool) => n + pool.length, 0);
 const roundedAnswers = Math.floor(answerCount / 100) * 100;
 

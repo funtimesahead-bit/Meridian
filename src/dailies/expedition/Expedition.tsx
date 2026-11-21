@@ -2,37 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import MapCanvas, { type MapCountry, type MapMarker, type MapShape } from "@/components/map/MapCanvas";
 import { gameStyles as ui } from "@/components/game/GameUi";
-import { labelPoint } from "@/games/border-run/graph";
 import { loadCities } from "@/games/rings/data";
 import { playerId } from "@/lib/player";
-import {
-  STOPS,
-  expeditionNumber,
-  promptsForDay,
-  today,
-  type Answer,
-  type Prompt,
-} from "./prompts";
+import { STOPS, expeditionNumber, promptsForDay, today, type Answer, type Prompt } from "./prompts";
 import {
   LIVE_THRESHOLD,
   MAX_POINTS,
   MISSED_SQUARE,
   TIERS,
   matchAnswer,
-  pointsFor,
-  shares,
-  tierFor,
+  metres,
+  ratings,
   type StopCounts,
   type Tier,
 } from "./scoring";
-import { Climb, prefersReducedMotion, useCountUp } from "./Climb";
+import { MILESTONES, Mountain, SUMMIT, prefersReducedMotion, type Flag } from "./Mountain";
 import { primeSound, setSoundOn, sounds, useSoundOn } from "./sound";
 import styles from "./Expedition.module.css";
-
-/** Time between stops in the results replay. */
-const REPLAY_MS = 420;
 
 export const SECONDS_PER_STOP = 25;
 const STOP_MS = SECONDS_PER_STOP * 1000;
@@ -43,6 +30,8 @@ type StopResult = {
   answerId: string | null;
   name: string | null;
   share: number;
+  /** Share of players who gave a more common answer (0 to 1). */
+  rarity: number;
   points: number;
   tier: Tier | null;
 };
@@ -59,7 +48,8 @@ type Stats = { live: boolean; counts: StopCounts[]; players: number[] };
 
 type Phase = "loading" | "error" | "intro" | "playing" | "reveal" | "done";
 
-const saveKey = (day: string) => `meridian.expedition.v1.${day}`;
+// v2: scoring became relative to the other answers, so older saves are not comparable.
+const saveKey = (day: string) => `meridian.expedition.v2.${day}`;
 
 function readSaved(day: string): Saved {
   try {
@@ -86,13 +76,13 @@ function writeSaved(day: string, saved: Saved) {
   }
 }
 
-
 function percent(share: number): string {
   const p = share * 100;
   if (p < 0.1) return "<0.1%";
-  // A decimal below 10% keeps the label honest near the tier cut-offs (2%, 8%).
   return p < 10 ? `${(Math.floor(p * 10) / 10).toFixed(1)}%` : `${Math.round(p)}%`;
 }
+
+const fmt = (n: number) => Math.round(n).toLocaleString("en");
 
 function untilMidnight(): string {
   const now = new Date();
@@ -103,13 +93,12 @@ function untilMidnight(): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-function answerPoint(answer: Answer): [number, number] | null {
-  if (answer.point && !answer.country) return answer.point;
-  if (answer.country) {
-    return (answer.country.shapes.length ? labelPoint(answer.country) : null) ?? answer.country.point ?? null;
-  }
-  return answer.point ?? null;
+/** The highest milestone at or below an altitude. */
+function reachedMilestone(alt: number) {
+  return [...MILESTONES].reverse().find((m) => alt >= m.alt) ?? MILESTONES[0];
 }
+
+const totalOf = (stops: StopResult[]) => stops.reduce((sum, s) => sum + s.points, 0);
 
 export default function Expedition() {
   const [day] = useState(today);
@@ -122,18 +111,20 @@ export default function Expedition() {
   const [notice, setNotice] = useState<string | null>(null);
   const [shaking, setShaking] = useState(false);
   const [copied, setCopied] = useState(false);
-  /** Whether this stop's climb has landed, so the details can follow it. */
+  /** Whether this stop's climb has finished, so its details can show. */
   const [landed, setLanded] = useState(false);
-  /** How many stops the results replay has shown so far. */
+  /** How many stops the results replay has climbed so far. */
   const [replay, setReplay] = useState(STOPS);
   const soundOn = useSoundOn();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const startRef = useRef<HTMLButtonElement>(null);
+  const mountainRef = useRef<HTMLDivElement>(null);
 
   const number = expeditionNumber(day);
   const index = saved.stops.length;
   const prompt = prompts[Math.min(index, STOPS - 1)];
-  const total = saved.stops.reduce((sum, s) => sum + s.points, 0);
+  const total = totalOf(saved.stops);
 
   const update = useCallback(
     (next: Saved) => {
@@ -143,17 +134,14 @@ export default function Expedition() {
     [day],
   );
 
-  /* ---- Load the city list (for city prompts) and today's answer counts ---- */
+  /* ---- Load today's prompts and answer counts ---- */
 
   useEffect(() => {
     let cancelled = false;
     loadCities()
       .then(async (cities) => {
         const todays = promptsForDay(day, cities);
-        // Rarity comes from Quick Fire answers to these prompts.
-        const loaded = await fetch(
-          `/api/expedition?prompts=${todays.map((p) => p.id).join(",")}`,
-        )
+        const loaded = await fetch(`/api/expedition?prompts=${todays.map((p) => p.id).join(",")}`)
           .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
           .catch(() => null);
         if (cancelled) return;
@@ -161,12 +149,12 @@ export default function Expedition() {
         if (loaded?.live) setStats(loaded);
         let restored = readSaved(day);
         if (restored.stops.some((s, i) => s.promptId !== todays[i]?.id)) {
-          // The prompt bank changed since this run was saved; start it again.
           restored = { stops: [], startedAt: null, sent: false };
           writeSaved(day, restored);
         }
         setSaved(restored);
         if (restored.stops.length >= STOPS) {
+          // Coming back to a finished day: replay the climb from base camp.
           setReplay(prefersReducedMotion() ? STOPS : 0);
           setPhase("done");
         } else if (restored.startedAt !== null) setPhase("playing");
@@ -200,19 +188,23 @@ export default function Expedition() {
         answerId: null,
         name: null,
         share: 0,
+        rarity: 0,
         points: 0,
         tier: null,
       };
       if (answer) {
-        const share = shares(prompt, stats.counts[index])?.get(answer.id) ?? 0;
-        result = {
-          promptId: prompt.id,
-          answerId: answer.id,
-          name: answer.name,
-          share,
-          points: pointsFor(share),
-          tier: tierFor(share),
-        };
+        const rating = ratings(prompt, stats.counts[index]).get(answer.id);
+        if (rating) {
+          result = {
+            promptId: prompt.id,
+            answerId: answer.id,
+            name: answer.name,
+            share: rating.share,
+            rarity: rating.rarity,
+            points: rating.points,
+            tier: rating.tier,
+          };
+        }
       }
       update({ ...saved, stops: [...saved.stops, result], startedAt: null });
       setLanded(false);
@@ -229,8 +221,21 @@ export default function Expedition() {
   }, [phase, remaining, record]);
 
   useEffect(() => {
+    if (phase === "intro") startRef.current?.focus({ preventScroll: true });
     if (phase === "playing") inputRef.current?.focus({ preventScroll: true });
-    if (phase === "reveal") nextRef.current?.focus({ preventScroll: true });
+  }, [phase, index]);
+
+  useEffect(() => {
+    if (phase === "reveal" && landed) nextRef.current?.focus({ preventScroll: true });
+  }, [phase, landed]);
+
+  // Keep the mountain in view while a climb plays.
+  useEffect(() => {
+    if (phase !== "reveal" && phase !== "done") return;
+    const top = mountainRef.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 64) {
+      window.scrollBy({ top: top - 76, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
   }, [phase, index]);
 
   const beginStop = () => {
@@ -243,7 +248,7 @@ export default function Expedition() {
 
   const next = () => {
     if (index >= STOPS) {
-      setReplay(prefersReducedMotion() ? STOPS : 0);
+      setReplay(STOPS);
       setPhase("done");
     } else beginStop();
   };
@@ -254,7 +259,7 @@ export default function Expedition() {
     primeSound();
     const answer = matchAnswer(prompt, guess);
     if (!answer) {
-      setNotice(`“${guess.trim()}” is not a valid answer here.`);
+      setNotice(`“${guess.trim()}” isn't on our list for this one. Try another.`);
       setShaking(true);
       return;
     }
@@ -265,15 +270,10 @@ export default function Expedition() {
 
   useEffect(() => {
     if (phase !== "done" || saved.sent || saved.stops.length < STOPS) return;
-    const body = JSON.stringify({
-      day,
-      player: playerId(),
-      answers: saved.stops.map((s) => s.answerId),
-    });
     fetch("/api/expedition", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body,
+      body: JSON.stringify({ day, player: playerId(), answers: saved.stops.map((s) => s.answerId) }),
     })
       .then((r) => {
         if (r.ok) update({ ...saved, sent: true });
@@ -283,75 +283,32 @@ export default function Expedition() {
       });
   }, [phase, saved, day, update]);
 
-  /* ---- Results replay: the route redrawn stop by stop ---- */
+  /* ---- What the mountain shows ---- */
 
-  useEffect(() => {
-    if (phase !== "done" || replay >= STOPS) return;
-    const id = window.setTimeout(() => {
+  const replaying = phase === "done" && replay < STOPS;
+  const climbedStops = phase === "done" ? saved.stops.slice(0, replay) : saved.stops;
+  const altitude = metres(totalOf(climbedStops));
+  const flags: Flag[] = useMemo(() => {
+    let sum = 0;
+    return climbedStops.map((s, i) => {
+      sum += s.points;
+      return { alt: metres(sum), tier: s.tier, label: String(i + 1) };
+    });
+  }, [climbedStops]);
+  const climbTier = climbedStops[climbedStops.length - 1]?.tier ?? null;
+
+  const onArrive = useCallback(() => {
+    if (phase === "reveal") {
+      const last = saved.stops[saved.stops.length - 1];
+      if (last && !last.tier) sounds.timeout();
+      setLanded(true);
+    } else if (phase === "done" && replay < STOPS) {
       const s = saved.stops[replay];
       sounds.pop(s?.tier ?? null, replay);
       setReplay(replay + 1);
-      if (replay + 1 >= STOPS) window.setTimeout(() => sounds.finale(), 260);
-    }, replay === 0 ? 350 : REPLAY_MS);
-    return () => window.clearTimeout(id);
-  }, [phase, replay, saved.stops]);
-
-  const visible = phase === "done" ? replay : saved.stops.length;
-  const replayTotal = saved.stops.slice(0, visible).reduce((sum, s) => sum + s.points, 0);
-  const shownTotal = useCountUp(replayTotal, REPLAY_MS - 60);
-
-  /* ---- Map: a trail through every answer so far ---- */
-
-  const answered = useMemo(
-    () =>
-      saved.stops.slice(0, visible).map((s, i) => {
-        const answer = s.answerId
-          ? prompts[i]?.answers.find((a) => a.id === s.answerId)
-          : undefined;
-        return { stop: s, answer, point: answer ? answerPoint(answer) : null };
-      }),
-    [saved.stops, prompts, visible],
-  );
-
-  const mapCountries: MapCountry[] = useMemo(
-    () =>
-      answered.flatMap(({ answer, stop }) =>
-        answer?.country
-          ? answer.country.shapes.map((name) => ({
-              name,
-              tone: stop.tier === "legendary" ? ("accent" as const) : ("good" as const),
-            }))
-          : [],
-      ),
-    [answered],
-  );
-
-  const markers: MapMarker[] = useMemo(
-    () =>
-      answered.flatMap(({ answer, point, stop }, i) =>
-        answer && point
-          ? [
-              {
-                id: `stop-${i}`,
-                lon: point[0],
-                lat: point[1],
-                size: 4.5,
-                tone: stop.tier === "legendary" ? ("accent" as const) : ("plain" as const),
-                label: `${i + 1}. ${answer.name}`,
-                labelOnHover: i !== answered.length - 1,
-              },
-            ]
-          : [],
-      ),
-    [answered],
-  );
-
-  const shapes: MapShape[] = useMemo(() => {
-    const points = answered.flatMap(({ point }) => (point ? [point] : []));
-    return points.length > 1
-      ? [{ id: "trail", style: "line", geo: { type: "LineString", coordinates: points } }]
-      : [];
-  }, [answered]);
+      if (replay + 1 >= STOPS) window.setTimeout(() => sounds.finale(), 300);
+    }
+  }, [phase, saved.stops, replay]);
 
   /* ---- Screens ---- */
 
@@ -391,92 +348,69 @@ export default function Expedition() {
     </div>
   );
 
-  if (phase === "loading") {
-    return (
-      <div className={styles.page}>
-        {header}
-        <p className={styles.muted}>Packing for today’s expedition…</p>
-      </div>
-    );
-  }
-
-  if (phase === "error" || !prompt) {
+  if (phase === "loading" || phase === "error" || !prompt) {
     return (
       <div className={styles.page}>
         {header}
         <p className={styles.muted}>
-          Today’s expedition could not be loaded. Check your connection and reload the page.
+          {phase === "loading"
+            ? "Packing for today’s expedition…"
+            : "Today’s expedition could not be loaded. Check your connection and reload the page."}
         </p>
       </div>
     );
   }
 
-  /** Whether a stop's rarities are still mostly the hand-set estimates. */
   const estimatedAt = (stop: number) => !stats.live || (stats.players[stop] ?? 0) < LIVE_THRESHOLD;
   const estimatedStops = saved.stops.filter((_, i) => estimatedAt(i)).length;
-  const map = (
-    <div onMouseDown={(event) => event.preventDefault()}>
-      <MapCanvas
-        scene="world"
-        countries={mapCountries}
-        markers={markers}
-        shapes={shapes}
-        ariaLabel="World map tracing the route of your answers"
-      />
-    </div>
-  );
+
+  /* ---- The panel under the mountain ---- */
+
+  let panel: React.ReactNode = null;
 
   if (phase === "intro") {
-    return (
-      <div className={styles.page}>
-        {header}
-        <div className={styles.intro}>
-          <p className={styles.lede}>
-            Eight stops, one answer each. Every stop asks for something with many right
-            answers. Name any of them, but the fewer explorers who think of yours, the more it
-            is worth.
-          </p>
-          <ul className={ui.rules}>
-            <li>
-              <span className="mono">{SECONDS_PER_STOP}</span> seconds per stop; run out and it
-              scores nothing
-            </li>
-            <li>Wrong answers are simply not accepted, so keep trying</li>
-            <li>
-              Up to <span className="mono">{MAX_POINTS}</span> points per stop for a rare answer
-            </li>
-            <li>One expedition a day, the same for everyone</li>
-          </ul>
-          <button type="button" className={ui.startButton} onClick={beginStop} autoFocus>
-            Set off
-          </button>
-        </div>
-        {map}
+    panel = (
+      <div className={styles.card}>
+        <p className={styles.kicker}>Today’s climb</p>
+        <h2 className={styles.prompt}>Eight questions, one mountain.</h2>
+        <p className={styles.lede}>
+          Each stop asks for something with lots of right answers. Name any of them, but the fewer
+          explorers who would say the same, the higher it carries you. A perfect day reaches the
+          summit at <span className="mono">{fmt(SUMMIT)} m</span>.
+        </p>
+        <ul className={ui.rules}>
+          <li>
+            <span className="mono">{SECONDS_PER_STOP}</span> seconds per stop; run out and you stay
+            where you are
+          </li>
+          <li>Answers we don’t recognise aren’t counted against you, so keep trying</li>
+          <li>The most common answer still climbs a little; a deep cut climbs up to 1,106 m</li>
+          <li>One expedition a day, the same for everyone</li>
+        </ul>
+        <button ref={startRef} type="button" className={ui.startButton} onClick={beginStop}>
+          Set off
+        </button>
       </div>
     );
-  }
-
-  if (phase === "done") {
+  } else if (phase === "done") {
     const squareList = saved.stops.map((s) => (s.tier ? TIERS[s.tier].square : MISSED_SQUARE));
-    const squares = squareList.join("");
-    const replaying = replay < STOPS;
-    const shareText = `Meridian Expedition #${number} · ${total}/${STOPS * MAX_POINTS}\n${squares}\n${typeof window !== "undefined" ? window.location.origin : ""}/dailies/expedition`;
-    return (
-      <div className={styles.page}>
-        {header}
-        <div
-          className={styles.summary}
-          onClick={() => replaying && setReplay(STOPS)}
-          title={replaying ? "Click to skip" : undefined}
-        >
+    const finalAlt = metres(total);
+    const camp = reachedMilestone(finalAlt);
+    const shareText = `Meridian Expedition #${number} · ⛰️ ${fmt(finalAlt)} m (${camp.name})\n${squareList.join("")}\n${typeof window !== "undefined" ? window.location.origin : ""}/dailies/expedition`;
+    panel = (
+      <>
+        <div className={styles.summary} onClick={() => replaying && setReplay(STOPS)} title={replaying ? "Click to skip" : undefined}>
           <div>
-            <p className={styles.kicker}>Expedition complete</p>
+            <p className={styles.kicker}>{replaying ? "Replaying your climb" : "Expedition complete"}</p>
             <p className={styles.total}>
-              <span className={`mono ${replaying ? "" : styles.totalDone}`}>{shownTotal}</span>
+              <span className={`mono ${replaying ? "" : styles.totalDone}`}>{fmt(finalAlt)} m</span>
               <span className={styles.totalMax}>
                 {" "}
-                / <span className="mono">{STOPS * MAX_POINTS}</span>
+                · {camp.alt >= SUMMIT ? "summit!" : `reached ${camp.name.toLowerCase()}`}
               </span>
+            </p>
+            <p className={styles.muted}>
+              <span className="mono">{total}</span> / {STOPS * MAX_POINTS} points
             </p>
             <p className={styles.squares} aria-label="Rarity of each answer">
               {squareList.map((sq, i) => (
@@ -490,7 +424,8 @@ export default function Expedition() {
             <button
               type="button"
               className={ui.primaryButton}
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 navigator.clipboard
                   ?.writeText(shareText)
                   .then(() => setCopied(true))
@@ -512,52 +447,54 @@ export default function Expedition() {
                 <strong>{s.name ?? "Out of time"}</strong>
               </span>
               <span className={`${styles.tier} ${s.tier ? styles[s.tier] : styles.missed}`}>
-                {s.tier ? `${TIERS[s.tier].label} · ${percent(s.share)}` : "Missed"}
+                {s.tier ? TIERS[s.tier].label : "Missed"}
               </span>
-              <span className={`mono ${styles.stopPoints}`}>+{s.points}</span>
+              <span className={`mono ${styles.stopPoints}`}>+{fmt(metres(s.points))} m</span>
             </li>
           ))}
         </ol>
         <p className={styles.muted}>
-          Rarities come from how often people give each answer in{" "}
-          <Link href="/quizzes/quick-fire">Quick Fire</Link>, where nobody is trying to be rare.
+          Rarity is relative: an answer is rated by how many explorers named something more
+          popular, so the favourite is always Common however many answers there are. Popularity
+          comes from what people type in <Link href="/quizzes/quick-fire">Quick Fire</Link>, where
+          nobody is trying to be rare.
           {estimatedStops > 0 &&
-            ` ${estimatedStops === STOPS ? "All" : estimatedStops} of today’s stops still use estimates, until ${LIVE_THRESHOLD} people have answered them there.`}
+            ` ${estimatedStops === STOPS ? "All" : estimatedStops} of today’s stops still use our estimates, until ${LIVE_THRESHOLD} people have answered them there.`}
         </p>
-        {map}
-      </div>
+      </>
     );
-  }
+  } else {
+    const last = phase === "reveal" ? saved.stops[index - 1] : null;
+    const shown = phase === "reveal" ? prompts[index - 1] : prompt;
+    const shownRatings = shown ? ratings(shown, stats.counts[phase === "reveal" ? index - 1 : index]) : null;
+    const top = shown
+      ? [...shown.answers]
+          .sort((a, b) => (shownRatings!.get(b.id)?.share ?? 0) - (shownRatings!.get(a.id)?.share ?? 0))
+          .slice(0, 3)
+      : [];
+    const stopNo = phase === "reveal" ? index : index + 1;
 
-  /* ---- Playing and reveal ---- */
-
-  const last = phase === "reveal" ? saved.stops[index - 1] : null;
-  const shown = phase === "reveal" ? prompts[index - 1] : prompt;
-  const shownShares = shown ? shares(shown, stats.counts[phase === "reveal" ? index - 1 : index]) : null;
-  const top = shown
-    ? [...shown.answers]
-        .sort((a, b) => (shownShares!.get(b.id) ?? 0) - (shownShares!.get(a.id) ?? 0))
-        .slice(0, 3)
-    : [];
-
-  return (
-    <div className={styles.page}>
-      {header}
-
-      <div className={styles.stops} aria-label={`Stop ${Math.min(index + 1, STOPS)} of ${STOPS}`}>
-        {Array.from({ length: STOPS }, (_, i) => {
-          const s = saved.stops[i];
-          const cls = s ? (s.tier ? styles[s.tier] : styles.missed) : i === index ? styles.current : "";
-          return <span key={i} className={`${styles.stopDot} ${cls}`} />;
-        })}
-        <span className={`mono ${styles.runningTotal}`}>{phase === "reveal" && !landed ? total - (saved.stops[index - 1]?.points ?? 0) : total} pts</span>
-      </div>
-
+    panel = (
       <div className={styles.card}>
-        <p className={styles.kicker}>
-          Stop {phase === "reveal" ? index : index + 1} of {STOPS}
-        </p>
-        <h2 className={styles.prompt}>{shown?.text}</h2>
+        <div className={styles.stops} aria-label={`Stop ${stopNo} of ${STOPS}`}>
+          {Array.from({ length: STOPS }, (_, i) => {
+            const s = saved.stops[i];
+            const cls = s && (i < index - 1 || landed || phase !== "reveal")
+              ? s.tier
+                ? styles[s.tier]
+                : styles.missed
+              : i === index - (phase === "reveal" ? 1 : 0)
+                ? styles.current
+                : "";
+            return <span key={i} className={`${styles.stopDot} ${cls}`} />;
+          })}
+          <span className={styles.kicker}>
+            Stop {stopNo} of {STOPS}
+          </span>
+        </div>
+        <h2 className={styles.prompt} key={shown?.id}>
+          {shown?.text}
+        </h2>
 
         {phase === "playing" ? (
           <>
@@ -597,50 +534,66 @@ export default function Expedition() {
         ) : (
           last && (
             <div className={styles.reveal} aria-live="polite">
-              <Climb
-                key={index}
-                tier={last.tier}
-                share={last.share}
-                points={last.points}
-                onLanded={() => setLanded(true)}
-              >
+              <div className={`${styles.verdict} ${last.tier ? styles[last.tier] : styles.missed}`}>
+                <span
+                  className={`${styles.tier} ${styles.stamp} ${last.tier ? styles[last.tier] : styles.missed} ${landed ? styles.stamped : ""}`}
+                >
+                  {last.tier ? TIERS[last.tier].label : "Out of time"}
+                  {landed && last.tier && last.tier !== "common" && <span className={styles.burst} />}
+                </span>
                 <p className={styles.revealAnswer}>
-                  {last.name ? (
-                    <>
-                      <strong>{last.name}</strong>
-                      <span>
-                        {estimatedAt(index - 1) ? "about " : ""}
-                        {percent(last.share)} of explorers
-                      </span>
-                    </>
-                  ) : (
-                    <strong>No answer in time</strong>
+                  {last.name ? <strong>{last.name}</strong> : <strong>No answer in time</strong>}
+                  {last.name && (
+                    <span>
+                      {estimatedAt(index - 1) ? "About " : ""}
+                      {percent(last.share)} say this
+                      {last.tier !== "common" &&
+                        ` · ${Math.min(99, Math.round(last.rarity * 100))}% name something more popular`}
+                    </span>
                   )}
                 </p>
-              </Climb>
-              <div className={`${styles.topAnswers} ${landed ? styles.after : styles.before}`}>
-                <p>
-                  Most common · {shown?.answers.length} valid answers
+                <p className={`mono ${styles.revealPoints} ${landed ? styles.pointsLanded : ""}`}>
+                  +{fmt(metres(last.points))} m
+                  <small> · {last.points} pts</small>
                 </p>
+              </div>
+              <div className={`${styles.topAnswers} ${landed ? styles.after : styles.before}`}>
+                <p>Most common · {shown?.answers.length} answers on our list</p>
                 <ol>
                   {top.map((a) => (
                     <li key={a.id}>
                       <span>{a.name}</span>
-                      <span className="mono">{percent(shownShares!.get(a.id) ?? 0)}</span>
+                      <span className="mono">{percent(shownRatings!.get(a.id)?.share ?? 0)}</span>
                     </li>
                   ))}
                 </ol>
               </div>
-              <button ref={nextRef} type="button" className={ui.primaryButton} onClick={next}>
-                {index >= STOPS ? "See results" : "Next stop"}
+              <button ref={nextRef} type="button" className={ui.primaryButton} onClick={next} disabled={!landed}>
+                {index >= STOPS ? "See your climb" : "Next stop"}
                 <kbd>↵</kbd>
               </button>
             </div>
           )
         )}
       </div>
+    );
+  }
 
-      {map}
+  return (
+    <div className={styles.page}>
+      {header}
+      <div ref={mountainRef}>
+      <Mountain
+        target={altitude}
+        arriveKey={phase === "done" ? 100 + replay : climbedStops.length}
+        flags={flags}
+        tier={climbTier}
+        overview={phase === "done" && !replaying}
+        speed={replaying ? 2.6 : 1}
+        onArrive={onArrive}
+      />
+      </div>
+      {panel}
     </div>
   );
 }

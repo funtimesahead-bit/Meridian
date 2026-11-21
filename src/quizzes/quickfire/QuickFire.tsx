@@ -31,8 +31,8 @@ function pickQuestions(pool: Prompt[]): Prompt[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   // At most two of any generated kind, so a round is not all "borders X".
-  const used: Record<Prompt["kind"], number> = { list: 0, borders: 0, letter: 0, cities: 0 };
-  const limit: Record<Prompt["kind"], number> = { list: QUESTIONS, borders: 2, letter: 2, cities: 2 };
+  const used: Record<Prompt["kind"], number> = { open: 0, list: 0, borders: 0, letter: 0, cities: 0 };
+  const limit: Record<Prompt["kind"], number> = { open: QUESTIONS, list: QUESTIONS, borders: 2, letter: 2, cities: 2 };
   const picked: Prompt[] = [];
   const groups = new Set<string>();
   for (const prompt of copy) {

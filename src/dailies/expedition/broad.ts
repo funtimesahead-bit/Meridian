@@ -76,8 +76,14 @@ function parse(lines: string): Answer[] {
   return answers;
 }
 
-function prompt(id: string, text: string, group: string | undefined, lines: string): Prompt {
-  return { id, text, kind: "list", group, answers: parse(lines) };
+export function prompt(
+  id: string,
+  text: string,
+  group: string | undefined,
+  lines: string,
+  kind: Prompt["kind"] = "list",
+): Prompt {
+  return { id, text, kind, group, answers: parse(lines) };
 }
 
 export const BROAD_PROMPTS: Prompt[] = [
@@ -464,7 +470,7 @@ export const BROAD_PROMPTS: Prompt[] = [
   prompt("volcanoes", "A volcano", undefined, `
     Mount Vesuvius | Vesuvius = 10
     Mount Etna | Etna = 9
-    Mount Fuji | Fuji | Fujiyama = 9
+    Mount Fuji | Fuji | Fujiyama = 11
     Mount Kilimanjaro | Kilimanjaro = 5
     Mauna Loa = 5
     Kilauea | Kīlauea = 5
