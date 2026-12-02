@@ -371,12 +371,12 @@ export default function Expedition() {
   if (phase === "intro") {
     panel = (
       <div className={styles.card}>
-        <p className={styles.kicker}>Today’s climb</p>
-        <h2 className={styles.prompt}>Eight questions, one mountain.</h2>
+        <p className={styles.kicker}>How it works</p>
+        <h2 className={styles.prompt}>Eight questions with many right answers</h2>
         <p className={styles.lede}>
-          Each stop asks for something with lots of right answers. Name any of them, but the fewer
-          explorers who would say the same, the higher it carries you. A perfect day reaches the
-          summit at <span className="mono">{fmt(SUMMIT)} m</span>.
+          Name any right answer. The fewer people who give the same one, the more it scores and
+          the higher you climb. A perfect score reaches the summit at{" "}
+          <span className="mono">{fmt(SUMMIT)} m</span>.
         </p>
         <ul className={ui.rules}>
           <li>

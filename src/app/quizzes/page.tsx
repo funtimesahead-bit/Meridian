@@ -32,6 +32,17 @@ export default function QuizzesPage() {
         </p>
       </div>
 
+      <nav className="jump-nav" aria-label="Quiz sections">
+        <a href="#countries">Countries</a>
+        <a href="#us-states">US States</a>
+        <a href="#find">Find the Country</a>
+        <a href="#capitals">Capitals</a>
+        <a href="#flags">Flags</a>
+        <a href="#name-the-flag">Name the Flag</a>
+        <a href="#biggest-countries">Biggest Countries</a>
+        <a href="#cities">Cities</a>
+      </nav>
+
       <div className="card-grid">
         <Link href="/quizzes/quick-fire" className="game-card">
           <div className="game-card__art">
@@ -40,8 +51,8 @@ export default function QuizzesPage() {
           <div className="game-card__body">
             <h2 className="game-card__title">Quick Fire</h2>
             <p className="game-card__blurb">
-              Ten quick questions with lots of right answers. Type the first one that comes to
-              mind.
+              Ten questions with many right answers, 15 seconds each. Type the first answer that
+              comes to mind.
             </p>
             <div className="tag-row">
               <span className="tag">Mixed</span>
@@ -56,8 +67,8 @@ export default function QuizzesPage() {
         </Link>
       </div>
 
-      <h2 className="section-title">Countries</h2>
-      <p className="section-note">Name every country on a blank map with borders. Each one lights up as you type it.</p>
+      <h2 className="section-title" id="countries">Countries</h2>
+      <p className="section-note">Type every country onto a blank map.</p>
       <div className="card-grid">
         {COUNTRY_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -66,7 +77,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.region}</span>
                 <span className="tag">{quiz.countries.length} answers</span>
@@ -81,8 +91,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">US States</h2>
-      <p className="section-note">All 50 states: name them, find them on the map, and know their capitals and flags.</p>
+      <h2 className="section-title" id="us-states">US States</h2>
+      <p className="section-note">All 50 states: names, positions, capitals and flags.</p>
       <div className="card-grid">
         {STATE_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -91,7 +101,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">50 states</span>
                 <span className="tag">{quiz.mode === "find" ? "Clicking" : "Typing"}</span>
@@ -109,7 +118,6 @@ export default function QuizzesPage() {
           </div>
           <div className="game-card__body">
             <h2 className="game-card__title">{STATE_CAPITALS.title}</h2>
-            <p className="game-card__blurb">{STATE_CAPITALS.blurb}</p>
             <div className="tag-row">
               <span className="tag">50 capitals</span>
               <span className="tag">Typing</span>
@@ -126,7 +134,6 @@ export default function QuizzesPage() {
           </div>
           <div className="game-card__body">
             <h2 className="game-card__title">{STATE_FLAGS.title}</h2>
-            <p className="game-card__blurb">{STATE_FLAGS.blurb}</p>
             <div className="tag-row">
               <span className="tag">50 flags</span>
               <span className="tag">3 tries each</span>
@@ -139,8 +146,8 @@ export default function QuizzesPage() {
         </Link>
       </div>
 
-      <h2 className="section-title">Find the Country</h2>
-      <p className="section-note">A country is named; click it on the map. Three tries each, scored on accuracy.</p>
+      <h2 className="section-title" id="find">Find the Country</h2>
+      <p className="section-note">Click each country as it is named. Three tries each, scored on accuracy.</p>
       <div className="card-grid">
         {FIND_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -149,7 +156,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.countries.length} countries</span>
                 <span className="tag">Clicking</span>
@@ -164,8 +170,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">Capitals</h2>
-      <p className="section-note">Type every capital in any order. Countries with more than one capital accept any of them.</p>
+      <h2 className="section-title" id="capitals">Capitals</h2>
+      <p className="section-note">Type every capital, in any order.</p>
       <div className="card-grid">
         {CAPITAL_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -178,7 +184,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.entries.length} capitals</span>
                 <span className="tag">Map optional</span>
@@ -192,8 +197,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">Flags</h2>
-      <p className="section-note">Every flag of a region in one grid. Click the one that is named; three tries each, scored on accuracy.</p>
+      <h2 className="section-title" id="flags">Flags</h2>
+      <p className="section-note">Click the flag that is named. Three tries each, scored on accuracy.</p>
       <div className="card-grid">
         {FLAG_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -202,7 +207,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.flags.length} flags</span>
                 <span className="tag">3 tries each</span>
@@ -217,8 +221,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">Name the Flag</h2>
-      <p className="section-note">One flag at a time: type whose it is. Skip if you are stuck, but it scores nothing.</p>
+      <h2 className="section-title" id="name-the-flag">Name the Flag</h2>
+      <p className="section-note">Type whose flag is shown, one at a time.</p>
       <div className="card-grid">
         {NAME_FLAG_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -227,7 +231,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.flags.length} flags</span>
                 <span className="tag">Typing</span>
@@ -241,8 +244,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">Biggest Countries</h2>
-      <p className="section-note">The top 20 by area and by population, with the sizes shown as clues.</p>
+      <h2 className="section-title" id="biggest-countries">Biggest Countries</h2>
+      <p className="section-note">The top 20 by area and by population.</p>
       <div className="card-grid">
         {COUNTRY_RANK_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -251,11 +254,9 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">Top 20</span>
                 <span className="tag">{quiz.unit === "area" ? "Area" : "Population"}</span>
-                <span className="tag">Map optional</span>
               </div>
               <div className="game-card__foot">
                 <GameBest scoreKey={`cities-${quiz.slug}`} />
@@ -266,8 +267,8 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title">Cities</h2>
-      <p className="section-note">Name the biggest metro areas from their populations. Turn the map off for the harder version.</p>
+      <h2 className="section-title" id="cities">Cities</h2>
+      <p className="section-note">Name the biggest cities, with their populations as clues.</p>
       <div className="card-grid">
         {CITY_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
@@ -279,7 +280,6 @@ export default function QuizzesPage() {
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
-              <p className="game-card__blurb">{quiz.blurb}</p>
               <div className="tag-row">
                 <span className="tag">{quiz.region}</span>
                 <span className="tag">Top {quiz.cities.length}</span>

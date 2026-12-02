@@ -42,8 +42,8 @@ export function OutlineCard({ titleTag = "h2" }: { titleTag?: "h2" | "h3" }) {
       <div className="game-card__body">
         <Title className="game-card__title">Outline</Title>
         <p className="game-card__blurb">
-          One country&apos;s silhouette a day. Name it in five guesses; the sooner, the more
-          it scores.
+          Name the country from its outline. Five guesses; the fewer you use, the more it
+          scores.
         </p>
         <div className="tag-row">
           <span className="tag">Daily</span>

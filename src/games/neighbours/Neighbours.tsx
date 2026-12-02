@@ -14,9 +14,8 @@ import {
 } from "@/components/game/GameUi";
 import { labelPoint } from "@/games/border-run/graph";
 import { BY_NAME, PLACES, findPlace, neighboursOf, type Place } from "./borders";
-import { geoArea, type GeoPermissibleObjects } from "d3-geo";
-import type { Polygon } from "geojson";
-import { COUNTRY_SHAPES, measureToCountry } from "@/lib/geo/world";
+import type { GeoPermissibleObjects } from "d3-geo";
+import { mainlands, measureToCountry } from "@/lib/geo/world";
 import { formatTime, saveResult, useBests, type Result } from "@/lib/scores";
 import { useStopwatch } from "@/lib/useStopwatch";
 import chips from "@/games/border-run/BorderRun.module.css";
@@ -84,32 +83,9 @@ function pickRounds(difficulty: Difficulty): Country[] {
   return pool.slice(0, ROUNDS);
 }
 
-/** The biggest single polygon of a country. */
-function mainland(shapeNames: string[]): Polygon[] {
-  let best: Polygon | null = null;
-  let bestArea = -1;
-  for (const name of shapeNames) {
-    const shape = COUNTRY_SHAPES.get(name);
-    if (!shape) continue;
-    const polys =
-      shape.geometry.type === "Polygon" ? [shape.geometry.coordinates] : shape.geometry.coordinates;
-    for (const coordinates of polys) {
-      const polygon: Polygon = { type: "Polygon", coordinates };
-      const area = geoArea(polygon);
-      if (area > bestArea) {
-        bestArea = area;
-        best = polygon;
-      }
-    }
-  }
-  return best ? [best] : [];
-}
-
 type Round = { country: Country; found: string[]; wrong: string[]; done: boolean };
 type Phase = "setup" | "playing" | "done";
 
-/** Every country shape on the map, so borders do not give the answer away. */
-const ALL_SHAPES = PLACES.flatMap((c) => c.shapes.map((s) => [s, c.name] as const));
 
 export default function Neighbours() {
   const [phase, setPhase] = useState<Phase>("setup");
@@ -211,57 +187,62 @@ export default function Neighbours() {
 
   /* ---- Map ---- */
 
-  const mapCountries: MapCountry[] = useMemo(() => {
+  // Only the country itself floats on the canvas at first. Each country
+  // named appears where it really is: green if it is a neighbour, red if not.
+  // When the round ends, the neighbours you missed appear too.
+  const shown = useMemo(() => {
     if (!round) return [];
-    const found = new Set(round.found);
-    const wrong = new Set(round.wrong);
-    const missing = new Set(round.done ? answers.filter((a) => !found.has(a)) : []);
-    return ALL_SHAPES.map(([shape, name]) => ({
-      name: shape,
-      tone:
-        name === round.country.name
-          ? ("accent" as const)
-          : found.has(name)
-            ? ("good" as const)
-            : wrong.has(name) || missing.has(name)
-              ? ("bad" as const)
-              : ("plain" as const),
-    }));
-  }, [round, answers]);
-
-  const markers: MapMarker[] = useMemo(() => {
-    if (!round) return [];
-    const labelled = round.done ? answers : round.found;
-    return labelled.flatMap((name) => {
-      const country = BY_NAME.get(name);
-      const point = country && labelPoint(country);
-      return point
-        ? [{ id: name, lon: point[0], lat: point[1], tone: "plain" as const, size: 2.5, label: name }]
-        : [];
+    const missing = round.done ? answers.filter((a) => !round.found.includes(a)) : [];
+    const list: { name: string; tone: MapCountry["tone"] }[] = [
+      { name: round.country.name, tone: "accent" },
+      ...round.found.map((name) => ({ name, tone: "good" as const })),
+      ...round.wrong.map((name) => ({ name, tone: "bad" as const })),
+      ...missing.map((name) => ({ name, tone: "plain" as const })),
+    ];
+    return list.flatMap((item) => {
+      const place = BY_NAME.get(item.name);
+      return place ? [{ ...item, place }] : [];
     });
   }, [round, answers]);
 
+  const mapCountries: MapCountry[] = useMemo(
+    () => shown.flatMap(({ place, tone }) => place.shapes.map((name) => ({ name, tone }))),
+    [shown],
+  );
+
+  const markers: MapMarker[] = useMemo(
+    () =>
+      shown.slice(1).flatMap(({ place }) => {
+        const point = labelPoint(place);
+        return point
+          ? [{ id: place.name, lon: point[0], lat: point[1], tone: "plain" as const, size: 2.5, label: place.name }]
+          : [];
+      }),
+    [shown],
+  );
+
   const focus: MapFocus | undefined = useMemo(() => {
     if (!round) return undefined;
-    // Frame the country and the nearest part of each neighbour. Whole
-    // neighbours would not do: Russia alone stretches across the map.
+    // Frame the country, the nearest part of each neighbour on show (Russia
+    // whole would stretch across the map), and any wrong guess in full.
     const centre = labelPoint(round.country);
-    const near = centre
-      ? answers.flatMap((a) => {
-          const n = BY_NAME.get(a);
-          return n?.shapes.length ? [measureToCountry(n.shapes, centre[0], centre[1]).nearest] : [];
-        })
-      : [];
-    const geo: GeoPermissibleObjects = {
+    const near: [number, number][] = [];
+    const whole: { shapes: string[] }[] = [round.country];
+    for (const { place, tone } of shown.slice(1)) {
+      if (tone === "bad") whole.push(place);
+      else if (centre && place.shapes.length) {
+        near.push(measureToCountry(place.shapes, centre[0], centre[1]).nearest as [number, number]);
+      }
+    }
+    const geo = {
       type: "GeometryCollection",
       geometries: [
-        // Only the main landmass, so France's overseas parts don't widen the view.
-        ...mainland(round.country.shapes),
-        { type: "MultiPoint", coordinates: near },
+        ...(mainlands(whole) as { geometries: GeoPermissibleObjects[] }).geometries,
+        ...(near.length ? [{ type: "MultiPoint", coordinates: near }] : []),
       ],
     } as GeoPermissibleObjects;
-    return { key: round.country.name, geo, pad: 1.8, maxZoom: 10 };
-  }, [round, answers]);
+    return { key: `${round.country.name}-${shown.length}`, geo, pad: shown.length > 1 ? 1.5 : 2.4, maxZoom: 10 };
+  }, [round, shown]);
 
   /* ---- Screens ---- */
 
@@ -269,7 +250,7 @@ export default function Neighbours() {
     return (
       <SetupScreen
         title="Neighbours"
-        lede="A country lights up on a map with every border drawn but no names. Type every country it shares a land border with."
+        lede="A country is shown on its own, with no map around it. Name every country it shares a land border with. Each country you name appears in its real place: green if it is a neighbour, red if not."
         best={bests[difficulty]}
         onStart={start}
         startNote={
@@ -357,11 +338,12 @@ export default function Neighbours() {
       <div onMouseDown={(event) => event.preventDefault()}>
         <MapCanvas
           scene="world"
+          bare
           borders
           countries={mapCountries}
           markers={markers}
           focus={focus}
-          ariaLabel={`World map with ${round.country.name} highlighted`}
+          ariaLabel={`${round.country.name} on its own, with each country you name placed where it really is`}
         />
       </div>
 

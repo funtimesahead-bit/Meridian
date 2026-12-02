@@ -13,7 +13,7 @@ import {
   gameStyles as ui,
   type Choice,
 } from "@/components/game/GameUi";
-import { countryGeometry } from "@/lib/geo/world";
+import { mainlands } from "@/lib/geo/world";
 import { formatTime, saveResult, useBests, type Result } from "@/lib/scores";
 import { useStopwatch } from "@/lib/useStopwatch";
 import {
@@ -187,23 +187,33 @@ export default function BorderRun() {
 
   const markers: MapMarker[] = useMemo(() => {
     if (!puzzle) return [];
-    return [puzzle.start, puzzle.end].flatMap((country) => {
+    // Name every country on show, so the floating shapes can be told apart.
+    const shown = [puzzle.start, puzzle.end, ...guesses.map((g) => g.country)];
+    return shown.flatMap((country) => {
       const point = labelPoint(country);
       return point
         ? [{ id: country.name, lon: point[0], lat: point[1], tone: "plain" as const, size: 3, label: country.name }]
         : [];
     });
-  }, [puzzle]);
+  }, [puzzle, guesses]);
 
+  // Frame every country on show; the view widens as more appear.
   const focus: MapFocus | undefined = useMemo(() => {
     if (!puzzle) return undefined;
+    const shown: Country[] = [puzzle.start, puzzle.end, ...guesses.map((g) => g.country)];
+    if (summary) {
+      for (const name of summary.route) {
+        const country = findCountry(name);
+        if (country) shown.push(country);
+      }
+    }
     return {
-      key: `${puzzle.start.name}-${puzzle.end.name}`,
-      geo: countryGeometry([...puzzle.start.shapes, ...puzzle.end.shapes]),
-      pad: 1.5,
+      key: `${puzzle.start.name}-${puzzle.end.name}-${shown.length}`,
+      geo: mainlands(shown),
+      pad: 1.4,
       maxZoom: 9,
     };
-  }, [puzzle]);
+  }, [puzzle, guesses, summary]);
 
   /* ---- Screens ---- */
 
@@ -211,7 +221,7 @@ export default function BorderRun() {
     return (
       <SetupScreen
         title="Border Run"
-        lede="You get two countries joined by land. Type the countries in between to build a route from one to the other, crossing only land borders. The fewer countries you need, the better."
+        lede="Two countries joined by land are shown on their own, with no map around them. Name the countries in between to connect them; each appears in its real place as you name it. The fewer you need, the better."
         best={bests[difficulty]}
         onStart={start}
         rules={[
@@ -221,6 +231,7 @@ export default function BorderRun() {
             the shortest route costs <span className="mono">{EXTRA_GUESS_COST}</span>
           </>,
           "Green countries are on a shortest route, red ones are detours",
+          "When the run ends, any of the shortest route you missed is shown",
           "You get the shortest route's length plus a few spare guesses",
           "Small typos and common other names are accepted",
         ]}
@@ -257,11 +268,12 @@ export default function BorderRun() {
       <div onMouseDown={(event) => event.preventDefault()}>
         <MapCanvas
           scene="world"
+          bare
           borders
           countries={mapCountries}
           markers={markers}
           focus={focus}
-          ariaLabel="World map showing the two countries to connect and your guesses"
+          ariaLabel="The two countries to connect, with each country you name placed where it really is"
         />
       </div>
 

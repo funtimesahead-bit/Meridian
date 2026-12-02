@@ -16,8 +16,8 @@ export const NAME_FLAG_QUIZZES: NameFlagQuiz[] = FLAG_QUIZZES.map((quiz) => ({
   title: `Name the Flag: ${quiz.region === "the US" ? "US States" : quiz.region}`,
   blurb:
     quiz.region === "the US"
-      ? "All 50 state flags, one at a time. Type the state each belongs to."
-      : `All ${quiz.flags.length} flags of ${quiz.region}, one at a time. Type whose flag it is.`,
+      ? "Type the US state each flag belongs to."
+      : `Type the country each flag of ${quiz.region} belongs to.`,
   region: quiz.region,
   flags: quiz.flags,
 }));

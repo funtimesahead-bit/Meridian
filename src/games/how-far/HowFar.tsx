@@ -144,7 +144,7 @@ export default function HowFar() {
     return (
       <SetupScreen
         title="How Far?"
-        lede="Two cities, one slider. Guess the distance between them as the crow flies. Within 5% is full marks; the further out, the less it scores."
+        lede="Guess the straight-line distance between two cities. Within 5% is full marks; the further out you are, the less it scores."
         best={bests[difficulty]}
         onStart={start}
         rules={[

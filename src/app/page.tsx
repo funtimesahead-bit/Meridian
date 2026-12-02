@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CardArt } from "@/components/CardArt";
+import { LearnCards } from "@/components/LearnCards";
 import { ContinentArt } from "@/components/ContinentArt";
 import { ExpeditionCard } from "@/components/ExpeditionCard";
 import { LazyHeroGlobe } from "@/components/lazy";
@@ -61,9 +62,8 @@ export default function Home() {
               Know the world <span className={styles.accent}>by heart.</span>
             </h1>
             <p className={styles.lede}>
-              Name cities from a single dot on a blank map, connect countries border by border,
-              race the clock through every continent, and watch the map of America redraw
-              itself across 250 years.
+              Map games, quizzes and daily puzzles about countries, capitals, flags and cities.
+              Free, with no account needed.
             </p>
             <div className={styles.ctas}>
               <Link
@@ -111,21 +111,6 @@ export default function Home() {
           <ExpeditionCard />
           <UnfurlCard titleTag="h3" />
           <DossierCard titleTag="h3" />
-          <Link href="/quizzes/quick-fire" className="game-card">
-            <div className="game-card__art">
-              <CardArt kind="quickfire" />
-            </div>
-            <div className="game-card__body">
-              <h3 className="game-card__title">Quick Fire</h3>
-              <p className="game-card__blurb">
-                Ten fast questions with lots of right answers. A new set every time.
-              </p>
-              <div className="game-card__foot">
-                <span className="card-best">15 seconds a question</span>
-                <span className="play-pill">Play</span>
-              </div>
-            </div>
-          </Link>
         </div>
       </section>
 
@@ -218,71 +203,16 @@ export default function Home() {
 
       {/* ---------------- Learn ---------------- */}
       <section className={styles.section}>
-        <Link href="/learn/us-history" className={styles.learn}>
-          <div className={styles.learnText}>
-            <p className={styles.kicker}>Learn</p>
-            <h2>The United States, year by year</h2>
-            <p>
-              Slide from 1776 to today and watch states form, territories split, a civil war
-              tear the map in two, and an empire of islands come and go. Every change is
-              explained.
-            </p>
-            <span className={styles.primary}>
-              Open the map <span aria-hidden="true">→</span>
-            </span>
+        <header className={styles.sectionHead}>
+          <div>
+            <p className={styles.kicker}>No scores</p>
+            <h2>Learn</h2>
           </div>
-          <div className={styles.learnArt} aria-hidden="true">
-            <CardArt kind="history" />
-          </div>
-        </Link>
-        <Link href="/learn/europe-history" className={`${styles.learn} ${styles.learnNext}`}>
-          <div className={styles.learnText}>
-            <p className={styles.kicker}>Learn</p>
-            <h2>Europe through time</h2>
-            <p>
-              From 1492 to today: Habsburgs and Ottomans, Napoleon and the Congress of Vienna,
-              two world wars and the end of the Soviet Union, with every change explained.
-            </p>
-            <span className={styles.primary}>
-              Open the map <span aria-hidden="true">→</span>
-            </span>
-          </div>
-          <div className={styles.learnArt} aria-hidden="true">
-            <ContinentArt scene="europe" borders />
-          </div>
-        </Link>
-        <Link href="/learn/day-night" className={`${styles.learn} ${styles.learnNext}`}>
-          <div className={styles.learnText}>
-            <p className={styles.kicker}>Learn</p>
-            <h2>Day and night</h2>
-            <p>
-              Where is it day right now? Slide through the hours and the seasons to see the line
-              between day and night sweep around the world, and why the seasons happen.
-            </p>
-            <span className={styles.primary}>
-              Open the map <span aria-hidden="true">→</span>
-            </span>
-          </div>
-          <div className={styles.learnArt} aria-hidden="true">
-            <CardArt kind="daynight" />
-          </div>
-        </Link>
-        <Link href="/learn/atlas" className={`${styles.learn} ${styles.learnNext}`}>
-          <div className={styles.learnText}>
-            <p className={styles.kicker}>New in Learn</p>
-            <h2>The Atlas</h2>
-            <p>
-              Click any country for its flag, capital, neighbours and biggest cities, then hop
-              across a border to the next. Or drill capitals and flags with the new flashcards.
-            </p>
-            <span className={styles.primary}>
-              Open the atlas <span aria-hidden="true">→</span>
-            </span>
-          </div>
-          <div className={styles.learnArt} aria-hidden="true">
-            <CardArt kind="atlas" />
-          </div>
-        </Link>
+          <Link href="/learn" className={styles.more}>
+            All of Learn →
+          </Link>
+        </header>
+        <LearnCards titleTag="h3" />
       </section>
 
       <section className={styles.section}>

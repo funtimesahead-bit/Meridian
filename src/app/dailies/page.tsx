@@ -12,7 +12,7 @@ export default function DailiesPage() {
       <div className="page-head">
         <p className="page-head__eyebrow">New every day</p>
         <h1>Dailies</h1>
-        <p>One fresh challenge a day, the same for everyone. Come back tomorrow for the next.</p>
+        <p>A new puzzle every day, the same for everyone.</p>
       </div>
 
       <div className="card-grid">
@@ -20,10 +20,6 @@ export default function DailiesPage() {
         <ExpeditionCard />
         <UnfurlCard />
         <DossierCard />
-        <div className="soon-card">
-          <strong>More dailies on the way</strong>
-          <span>New daily challenges are in the works.</span>
-        </div>
       </div>
     </main>
   );

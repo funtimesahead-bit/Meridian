@@ -76,6 +76,7 @@ export default function MapCanvas({
   focus,
   onPick,
   tall = false,
+  bare = false,
   ariaLabel = "Map",
 }: {
   /** A built-in map by name, or a custom one (e.g. centred on a city). */
@@ -90,6 +91,8 @@ export default function MapCanvas({
   onPick?: (lon: number, lat: number) => void;
   /** Use a taller frame, for maps that are not wide. */
   tall?: boolean;
+  /** Draw only the listed countries and shapes, with no land, sea or lakes behind them. */
+  bare?: boolean;
   ariaLabel?: string;
 }) {
   const scene = useMemo(
@@ -427,9 +430,9 @@ export default function MapCanvas({
         onPointerCancel={onPointerCancel}
       >
         <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.k})`}>
-          {base}
+          {!bare && base}
           {countryLayer}
-          {lakeLayer}
+          {!bare && lakeLayer}
           {shapeLayer}
 
           {markers?.map((marker) => {

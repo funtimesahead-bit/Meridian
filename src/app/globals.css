@@ -186,12 +186,47 @@ html {
 }
 
 .section-title {
-  margin: 36px 0 14px;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--faint);
+  margin: 44px 0 6px;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  scroll-margin-top: calc(var(--header-height, 60px) + 70px);
+}
+
+/* Links to each section of a long page, kept in reach while scrolling. */
+.jump-nav {
+  position: sticky;
+  top: calc(var(--header-height, 60px) + 6px);
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  margin: 18px 0 4px;
+  padding: 8px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  scrollbar-width: none;
+}
+
+.jump-nav a {
+  flex: none;
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition:
+    color 120ms ease,
+    background 120ms ease;
+}
+
+.jump-nav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 /* ---------- Game cards ---------- */
@@ -588,7 +623,7 @@ html {
 }
 
 .section-note {
-  margin: -6px 0 14px;
+  margin: 0 0 16px;
   font-size: 14px;
   color: var(--muted);
 }

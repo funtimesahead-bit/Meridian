@@ -49,7 +49,7 @@ export const CITY_QUIZZES: CityQuiz[] = [
   {
     slug: "biggest-cities-asia",
     title: "Biggest Cities of Asia",
-    blurb: "The 20 most populous metro areas in Asia, from Tokyo down.",
+    blurb: "Name the 20 most populous cities in Asia.",
     region: "Asia",
     scene: "asia",
     cities: parse(`
@@ -78,7 +78,7 @@ export const CITY_QUIZZES: CityQuiz[] = [
   {
     slug: "biggest-cities-europe",
     title: "Biggest Cities of Europe",
-    blurb: "The 20 most populous metro areas in Europe, Istanbul and Moscow included.",
+    blurb: "Name the 20 most populous cities in Europe.",
     region: "Europe",
     scene: "europe",
     cities: parse(`
@@ -107,7 +107,7 @@ export const CITY_QUIZZES: CityQuiz[] = [
   {
     slug: "biggest-cities-north-america",
     title: "Biggest Cities of North America",
-    blurb: "The 20 most populous metro areas from Canada to the Caribbean.",
+    blurb: "Name the 20 most populous cities in North America.",
     region: "North America",
     scene: "north-america",
     cities: parse(`
@@ -139,7 +139,7 @@ CITY_QUIZZES.push(
   {
     slug: "biggest-cities-south-america",
     title: "Biggest Cities of South America",
-    blurb: "The 20 most populous metro areas from Bogotá to Buenos Aires.",
+    blurb: "Name the 20 most populous cities in South America.",
     region: "South America",
     scene: "south-america",
     cities: parse(`
@@ -168,7 +168,7 @@ CITY_QUIZZES.push(
   {
     slug: "biggest-cities-africa",
     title: "Biggest Cities of Africa",
-    blurb: "The 20 most populous metro areas, from Cairo to Cape Town.",
+    blurb: "Name the 20 most populous cities in Africa.",
     region: "Africa",
     scene: "africa",
     cities: parse(`
@@ -197,7 +197,7 @@ CITY_QUIZZES.push(
   {
     slug: "biggest-cities-oceania",
     title: "Biggest Cities of Oceania",
-    blurb: "The 15 most populous urban areas in Australia, New Zealand and the Pacific, Hawaii included.",
+    blurb: "Name the 15 most populous cities in Oceania.",
     region: "Oceania",
     scene: "oceania-cities",
     cities: parse(`
@@ -227,7 +227,7 @@ export const COUNTRY_RANK_QUIZZES: CityQuiz[] = [
   {
     slug: "biggest-countries-area",
     title: "Largest Countries by Area",
-    blurb: "The 20 biggest countries in the world by area, from Russia down.",
+    blurb: "Name the 20 largest countries by area.",
     region: "the world",
     scene: "world",
     noun: "countries",
@@ -260,7 +260,7 @@ export const COUNTRY_RANK_QUIZZES: CityQuiz[] = [
   {
     slug: "biggest-countries-population",
     title: "Most Populous Countries",
-    blurb: "The 20 countries with the most people, from India and China down.",
+    blurb: "Name the 20 most populous countries.",
     region: "the world",
     scene: "world",
     noun: "countries",

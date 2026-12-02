@@ -51,7 +51,7 @@ export const FLAG_QUIZZES: FlagQuiz[] = [
   ...COUNTRY_QUIZZES.map((quiz) => ({
     slug: quiz.slug.replace(/^countries-of-/, "flags-of-"),
     title: `Flags of ${quiz.region}`,
-    blurb: `Find every flag of ${quiz.region} in the grid, one name at a time.`,
+    blurb: `Click the named flag for each country in ${quiz.region}.`,
     region: quiz.region,
     flags: flagsOf(quiz.countries),
     extra: quiz.extra && {
@@ -63,7 +63,7 @@ export const FLAG_QUIZZES: FlagQuiz[] = [
   {
     slug: "flags-of-us-states",
     title: "Flags of the US States",
-    blurb: "All 50 state flags. Some are a lot harder to tell apart than others.",
+    blurb: "Click the named flag for each US state.",
     region: "the US",
     flags: US_STATES.map((name) => ({
       name,

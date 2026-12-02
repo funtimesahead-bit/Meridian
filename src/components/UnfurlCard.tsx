@@ -42,8 +42,7 @@ export function UnfurlCard({ titleTag = "h2" }: { titleTag?: "h2" | "h3" }) {
       <div className="game-card__body">
         <Title className="game-card__title">Unfurl</Title>
         <p className="game-card__blurb">
-          One flag a day, hidden under tiles. Every wrong guess lifts a few more. Name it in
-          six.
+          Name the country from a flag hidden under tiles. Each wrong guess uncovers more.
         </p>
         <div className="tag-row">
           <span className="tag">Daily</span>

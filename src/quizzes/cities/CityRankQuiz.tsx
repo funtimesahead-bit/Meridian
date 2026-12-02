@@ -37,7 +37,9 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
   const noun = quiz.noun ?? "cities";
   const gameKey = `cities-${quiz.slug}`;
 
-  const [mode, setMode] = useState<Mode>("map");
+  // Country rankings have no map: marked countries would give the list away.
+  const mapAllowed = noun === "cities";
+  const [mode, setMode] = useState<Mode>(mapAllowed ? "map" : "list");
   const [phase, setPhase] = useState<Phase>("ready");
   const [found, setFound] = useState<Set<number>>(() => new Set());
   const [guess, setGuess] = useState("");
@@ -210,6 +212,7 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
               `Name the ${total} most populous cities in ${quiz.region}. Their populations are shown as clues; the names fill in as you get them.`}{" "}
             The stopwatch runs, but there is no time limit.
           </p>
+          {mapAllowed && (
           <div className={styles.modes} role="radiogroup" aria-label="Difficulty">
             {MODES.map((m) => (
               <button
@@ -232,6 +235,7 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
               </button>
             ))}
           </div>
+          )}
           <button type="button" className={ui.startButton} onClick={start} autoFocus>
             Start
           </button>
@@ -307,7 +311,9 @@ export default function CityRankQuiz({ slug }: { slug: string }) {
                     at #{lastFound}. {total - found.size} to go.
                   </span>
                 ) : (
-                  <span>Cities fill in as soon as you type them. Small typos count after Enter.</span>
+                  <span>
+                    {noun === "countries" ? "Countries" : "Cities"} fill in as soon as you type them. Small typos count after Enter.
+                  </span>
                 )}
               </div>
             </form>

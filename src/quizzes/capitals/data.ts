@@ -93,7 +93,7 @@ const continentQuizzes: CapitalQuiz[] = COUNTRY_QUIZZES.map((quiz) => {
   return {
     slug: quiz.slug.replace(/^countries-of-/, "capitals-of-"),
     title: `Capitals of ${quiz.region}`,
-    blurb: `Name the capital of all ${entries.length} countries of ${quiz.region}.`,
+    blurb: `Name the capital of every country in ${quiz.region}.`,
     region: quiz.region,
     scene: quiz.scene,
     entries,
@@ -108,7 +108,7 @@ export const CAPITAL_QUIZZES: CapitalQuiz[] = [
   {
     slug: "capitals-of-the-world",
     title: "Capitals of the World",
-    blurb: `Every country's capital, all ${world.length} of them. Bring snacks.`,
+    blurb: `Name the capital of every country in the world.`,
     region: "the world",
     scene: "world",
     entries: world,
@@ -117,7 +117,7 @@ export const CAPITAL_QUIZZES: CapitalQuiz[] = [
   {
     slug: "capitals-of-us-states",
     title: "US State Capitals",
-    blurb: "All 50 state capitals. Not always the biggest city.",
+    blurb: "Name the capital of all 50 US states.",
     region: "the US",
     scene: "usa",
     entries: STATES,

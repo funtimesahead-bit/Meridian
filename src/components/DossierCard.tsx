@@ -42,7 +42,7 @@ export function DossierCard({ titleTag = "h2" }: { titleTag?: "h2" | "h3" }) {
       <div className="game-card__body">
         <Title className="game-card__title">Dossier</Title>
         <p className="game-card__blurb">
-          A mystery country, one clue at a time, from vague to giveaway. Crack the case in as few clues as you can.
+          Name the mystery country. Each wrong guess reveals another clue.
         </p>
         <div className="tag-row">
           <span className="tag">Daily</span>

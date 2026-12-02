@@ -426,9 +426,8 @@ export default function EuropeHistory() {
       <div>
         <h1 className={styles.title}>Europe Through Time</h1>
         <p className={styles.lede}>
-          From the year Columbus sailed to today: empires rise and break apart, borders are
-          redrawn by treaty and by war. Drag through time, and hover or tap a country to see
-          what it was.
+          Europe&apos;s borders from 1492 to today. Drag through time, and hover or tap a country
+          to see what it was.
         </p>
       </div>
 

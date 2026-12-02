@@ -216,7 +216,7 @@ export default function DueNorth() {
     return (
       <SetupScreen
         title="Due North"
-        lede="Two cities, one question: which is further north, further south, or closer to the Equator? Easy to guess, harder to know. Rome is further north than New York."
+        lede="Pick which of two cities is further north, further south or closer to the Equator. After each answer the map shows both cities and their latitudes."
         best={bests[difficulty]}
         onStart={start}
         rules={[

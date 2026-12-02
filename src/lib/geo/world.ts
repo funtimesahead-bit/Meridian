@@ -5,6 +5,7 @@
 import {
   geoAzimuthalEqualArea,
   geoAzimuthalEquidistant,
+  geoArea,
   geoContains,
   geoNaturalEarth1,
   geoPath,
@@ -475,4 +476,36 @@ export function countryGeometry(shapeNames: string[]): GeoPermissibleObjects {
       .map((name) => COUNTRY_SHAPES.get(name))
       .filter((s): s is CountryFeature => Boolean(s)),
   };
+}
+
+/** The biggest single polygon of a country, so overseas parts (French Guiana) don't widen a view. */
+export function mainland(shapeNames: string[]): Polygon | null {
+  let best: Polygon | null = null;
+  let bestArea = -1;
+  for (const name of shapeNames) {
+    const shape = COUNTRY_SHAPES.get(name);
+    if (!shape) continue;
+    const polys =
+      shape.geometry.type === "Polygon" ? [shape.geometry.coordinates] : shape.geometry.coordinates;
+    for (const coordinates of polys) {
+      const polygon: Polygon = { type: "Polygon", coordinates };
+      const area = geoArea(polygon);
+      if (area > bestArea) {
+        bestArea = area;
+        best = polygon;
+      }
+    }
+  }
+  return best;
+}
+
+/** Several countries' main landmasses as one object, to fit a view around them. */
+export function mainlands(countries: { shapes: string[] }[]): GeoPermissibleObjects {
+  return {
+    type: "GeometryCollection",
+    geometries: countries.flatMap((c) => {
+      const m = mainland(c.shapes);
+      return m ? [m] : [];
+    }),
+  } as GeoPermissibleObjects;
 }

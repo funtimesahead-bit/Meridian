@@ -371,7 +371,7 @@ export default function CitySprint() {
             <span className={ui.notice}>{notice}</span>
           ) : named[0] ? (
             <span>
-              Added <strong className={styles.last}>{named[0].city.name}</strong>. Keep going!
+              Added <strong className={styles.last}>{named[0].city.name}</strong>.
             </span>
           ) : (
             <span>Type a city and press Enter.</span>

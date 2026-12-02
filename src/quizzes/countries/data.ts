@@ -420,7 +420,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-europe",
     title: "Countries of Europe",
-    blurb: "Name all 50. Each one lights up on the map as you type it.",
+    blurb: "Name every country in Europe.",
     region: "Europe",
     scene: "europe",
     countries: EUROPE,
@@ -428,7 +428,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-north-america",
     title: "Countries of North America",
-    blurb: "Name all 23, Central America and the Caribbean included.",
+    blurb: "Name every country in North America.",
     region: "North America",
     scene: "north-america",
     countries: NORTH_AMERICA,
@@ -441,7 +441,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-asia",
     title: "Countries of Asia",
-    blurb: "Name all 50, from Turkey to Japan.",
+    blurb: "Name every country in Asia.",
     region: "Asia",
     scene: "asia",
     countries: ASIA,
@@ -449,7 +449,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-oceania",
     title: "Countries of Oceania",
-    blurb: "Name all 14. Two are easy; the islands are not.",
+    blurb: "Name every country in Oceania.",
     region: "Oceania",
     scene: "oceania",
     countries: OCEANIA,
@@ -463,7 +463,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-africa",
     title: "Countries of Africa",
-    blurb: "Name all 54, island nations included.",
+    blurb: "Name every country in Africa.",
     region: "Africa",
     scene: "africa",
     countries: AFRICA,
@@ -471,7 +471,7 @@ export const COUNTRY_QUIZZES: CountryQuiz[] = [
   {
     slug: "countries-of-south-america",
     title: "Countries of South America",
-    blurb: "Name all 12. A good warm-up.",
+    blurb: "Name every country in South America.",
     region: "South America",
     scene: "south-america",
     countries: SOUTH_AMERICA,

@@ -12,6 +12,19 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.1.00",
+    date: "2026-12-01",
+    title: "Tidier site, harder Border Run and Neighbours",
+    notes: [
+      "Border Run and Neighbours no longer show a world map. The countries in play float on their own, and each country you name appears in its real place, green if it's right and red if not.",
+      "Biggest Countries quizzes no longer have a map option, since marked countries gave the list away. Their typing hint now says countries, not cities.",
+      "The back links on games, quizzes and Learn pages (and your browser's Back button) now return you to where you were on the list, not the top.",
+      "Quiz cards drop their descriptions; game and daily descriptions are rewritten to say plainly how each one works.",
+      "The Quizzes page has a bar of links to each section, and clearer section headings.",
+      "Home shows the four dailies in one row and the Learn pages as a grid.",
+    ],
+  },
+  {
     version: "3.0.00",
     date: "2026-11-21",
     title: "Eight new ways to play and learn",

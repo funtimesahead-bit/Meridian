@@ -202,7 +202,7 @@ export default function Flashcards() {
         </>
       ) : (
         <div className={styles.doneBox}>
-          <p className={styles.big}>Deck learned 🎉</p>
+          <p className={styles.big}>Deck learned</p>
           <p className={styles.meta}>
             All {total} cards, with {again} {again === 1 ? "retry" : "retries"} along the way.
           </p>

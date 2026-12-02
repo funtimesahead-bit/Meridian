@@ -14,13 +14,13 @@ export const STATE_QUIZZES: StateQuiz[] = [
   {
     slug: "us-states",
     title: "US States",
-    blurb: "Name all 50 states on a blank map. Each one fills in as you type it.",
+    blurb: "Name all 50 US states on a blank map.",
     mode: "name",
   },
   {
     slug: "find-us-states",
     title: "Find the State",
-    blurb: "A state is named; click it on the map. Three tries each, scored on accuracy.",
+    blurb: "Click each named US state on the map.",
     mode: "find",
   },
 ];

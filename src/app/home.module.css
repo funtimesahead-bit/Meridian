@@ -221,8 +221,8 @@
 
 .todayGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 /* ---- Game strip: compact cards in a row ---- */
@@ -249,6 +249,11 @@
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     overflow: visible;
+  }
+
+  /* Every game fits on screen here, and the header already links to them all. */
+  .allTile {
+    display: none;
   }
 }
 

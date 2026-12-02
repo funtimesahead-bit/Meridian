@@ -16,7 +16,7 @@ export type FindQuiz = {
 export const FIND_QUIZZES: FindQuiz[] = COUNTRY_QUIZZES.map((quiz) => ({
   slug: quiz.slug.replace(/^countries-of-/, "find-in-"),
   title: `Find the Country: ${quiz.region}`,
-  blurb: `All ${quiz.countries.length} countries of ${quiz.region}, one at a time. Click each one on the map.`,
+  blurb: `Click each named country of ${quiz.region} on the map.`,
   region: quiz.region,
   scene: quiz.scene,
   countries: quiz.countries,

@@ -142,7 +142,7 @@ export default function Pairs() {
     return (
       <SetupScreen
         title="Pairs"
-        lede="Every card starts face down. Turn over two at a time to find the matching pairs. Remember where everything is: the fewer turns you take, the better."
+        lede="All the cards start face down. Turn over two at a time to find matching pairs. The fewer turns you take, the better your score."
         onStart={start}
         startNote={best ? <>Your best here: <strong className="mono">{best.score}%</strong> in <span className="mono">{formatTime(best.timeMs)}</span></> : "No saved score for this setup yet."}
         rules={[
