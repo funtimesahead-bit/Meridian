@@ -12,6 +12,14 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.1.01",
+    date: "2026-12-05",
+    title: "Housekeeping",
+    notes: [
+      "Behind-the-scenes cleanup: leftover styles removed and the project tidied. Nothing changes in play.",
+    ],
+  },
+  {
     version: "3.1.00",
     date: "2026-12-01",
     title: "Tidier site, harder Border Run and Neighbours",

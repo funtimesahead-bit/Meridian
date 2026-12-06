@@ -393,66 +393,6 @@
   color: var(--muted);
 }
 
-/* ---- Learn banner ---- */
-
-.learn {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
-  padding: 34px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background:
-    radial-gradient(80% 120% at 100% 0%, rgba(61, 124, 196, 0.16), transparent 60%),
-    var(--surface);
-  transition: border-color 140ms;
-}
-
-.learn:hover {
-  border-color: var(--border-strong);
-}
-
-.learnText {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-
-.learnText h2 {
-  font-size: 30px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
-
-.learnText p:not(.kicker) {
-  color: var(--muted);
-  max-width: 50ch;
-}
-
-.learnText .kicker {
-  margin-bottom: 0;
-}
-
-.learnText .primary {
-  margin-top: 6px;
-}
-
-.learnArt {
-  aspect-ratio: 2 / 1;
-  border-radius: var(--radius);
-  background: radial-gradient(120% 90% at 30% 20%, #1a2634 0%, var(--ocean) 70%);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.learnArt svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 /* ---- Progress line ---- */
 
 .progress {
@@ -494,10 +434,6 @@
   .continents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .learn {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 600px) {
@@ -524,14 +460,6 @@
 
   .sectionHead h2 {
     font-size: 23px;
-  }
-
-  .learn {
-    padding: 22px;
-  }
-
-  .learnText h2 {
-    font-size: 24px;
   }
 }
 
@@ -611,8 +539,4 @@
 
 .update li::marker {
   color: var(--accent);
-}
-
-.learnNext {
-  margin-top: 14px;
 }
