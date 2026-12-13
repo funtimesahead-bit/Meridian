@@ -25,6 +25,10 @@ const ART_NAME: Record<string, string> = {
   IND: "India",
   CHN: "China",
   AUS: "Australia",
+  DEU: "Germany",
+  FRA: "France",
+  ITA: "Italy",
+  ESP: "Spain",
 };
 
 const unitCount = (code: "USA" | SubdivisionCountry) => (code === "USA" ? 50 : subdivisions(code).length);
@@ -106,9 +110,9 @@ export default function QuizzesPage() {
       </div>
 
       <h2 className="section-title" id="states">States and Provinces</h2>
-      <p className="section-note">Type every state or province onto a blank map, or click each one as it is named.</p>
+      <p className="section-note">Type every state, province or region onto a blank map, or click each one as it is named. You choose which when you start.</p>
       <div className="card-grid">
-        {STATE_QUIZZES.filter((q) => q.region.code === "USA").map((quiz) => (
+        {STATE_QUIZZES.map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
             <div className="game-card__art">
               {quiz.region.code === "USA" ? <ContinentArt scene="usa" /> : <CountryArt name={ART_NAME[quiz.region.code]} />}
@@ -117,10 +121,10 @@ export default function QuizzesPage() {
               <h2 className="game-card__title">{quiz.title}</h2>
               <div className="tag-row">
                 <span className="tag">{unitCount(quiz.region.code)} answers</span>
-                <span className="tag">{quiz.mode === "find" ? "Clicking" : "Typing"}</span>
+                <span className="tag">Type or pin</span>
               </div>
               <div className="game-card__foot">
-                <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} percent={quiz.mode === "find"} />
+                <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} />
                 <span className="play-pill">Start</span>
               </div>
             </div>
@@ -158,24 +162,6 @@ export default function QuizzesPage() {
             </div>
           </div>
         </Link>
-        {STATE_QUIZZES.filter((q) => q.region.code !== "USA").map((quiz) => (
-          <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
-            <div className="game-card__art">
-              {quiz.region.code === "USA" ? <ContinentArt scene="usa" /> : <CountryArt name={ART_NAME[quiz.region.code]} />}
-            </div>
-            <div className="game-card__body">
-              <h2 className="game-card__title">{quiz.title}</h2>
-              <div className="tag-row">
-                <span className="tag">{unitCount(quiz.region.code)} answers</span>
-                <span className="tag">{quiz.mode === "find" ? "Clicking" : "Typing"}</span>
-              </div>
-              <div className="game-card__foot">
-                <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} percent={quiz.mode === "find"} />
-                <span className="play-pill">Start</span>
-              </div>
-            </div>
-          </Link>
-        ))}
       </div>
 
       <h2 className="section-title" id="find">Find the Country</h2>

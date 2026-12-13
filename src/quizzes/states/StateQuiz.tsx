@@ -15,7 +15,7 @@ import { useStopwatch } from "@/lib/useStopwatch";
 import countryStyles from "@/quizzes/countries/CountryQuiz.module.css";
 import flagStyles from "@/quizzes/flags/FlagQuiz.module.css";
 import findStyles from "@/quizzes/find/FindQuiz.module.css";
-import { US_STATES, findStateQuiz, type Region } from "./data";
+import { US_STATES, findStateQuiz, type Region, type StateMode } from "./data";
 
 /* State and province quizzes for any country: type them all ("name"), or
    click each one as it is named ("find"). */
@@ -135,8 +135,11 @@ export default function StateQuiz({ slug }: { slug: string }) {
   const region = quiz.region;
   const board = useMemo(() => boardFor(region), [region]);
   const { units, names: NAMES, keys: KEYS } = board;
-  const finding = quiz.mode === "find";
-  const gameKey = `quiz-${quiz.slug}`;
+  // Opens in the mode its address asks for; the start screen can switch it.
+  const [mode, setMode] = useState<StateMode>(quiz.mode);
+  const finding = mode === "find";
+  // Each mode keeps its own best score, under the address it has always had.
+  const gameKey = `quiz-${finding ? quiz.findSlug : quiz.slug}`;
   const total = NAMES.length;
 
   const [phase, setPhase] = useState<Phase>("ready");
@@ -167,6 +170,23 @@ export default function StateQuiz({ slug }: { slug: string }) {
   useEffect(() => {
     if (phase === "playing" && !finding) inputRef.current?.focus({ preventScroll: true });
   }, [phase, finding]);
+
+  /** Change between typing and pinning, back on the start screen. */
+  const switchMode = (next: StateMode) => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    clock.stop();
+    setMode(next);
+    setFound(new Set());
+    setOutcomes(new Map());
+    setGuess("");
+    setLastFound(null);
+    setFlash(null);
+    setGiving(false);
+    setNotice(null);
+    setSummary(null);
+    setPhase("ready");
+  };
 
   const start = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -451,9 +471,14 @@ export default function StateQuiz({ slug }: { slug: string }) {
               </div>
             );
           })()}
-          <button type="button" className={ui.primaryButton} onClick={start}>
-            Play again
-          </button>
+          <div className={countryStyles.doneActions}>
+            <button type="button" className={ui.ghostButton} onClick={() => switchMode(finding ? "name" : "find")}>
+              {finding ? "Try typing them" : "Try pinning them"}
+            </button>
+            <button type="button" className={ui.primaryButton} onClick={start}>
+              Play again
+            </button>
+          </div>
         </div>
       )}
 
@@ -483,6 +508,14 @@ export default function StateQuiz({ slug }: { slug: string }) {
                 </>
               )}
             </p>
+            <div className={countryStyles.variants} role="radiogroup" aria-label="How to play">
+              <button type="button" role="radio" aria-checked={!finding} className={ui.segment} onClick={() => switchMode("name")}>
+                Type them
+              </button>
+              <button type="button" role="radio" aria-checked={finding} className={ui.segment} onClick={() => switchMode("find")}>
+                Pin them
+              </button>
+            </div>
             <button type="button" className={ui.startButton} onClick={start}>
               Start
             </button>

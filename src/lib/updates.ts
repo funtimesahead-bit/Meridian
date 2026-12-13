@@ -12,6 +12,17 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.3.00",
+    date: "2026-12-13",
+    title: "Germany, France, Italy and Spain",
+    notes: [
+      "New quizzes for the 16 states of Germany, the 13 regions of mainland France, the 20 regions of Italy, and Spain's 17 autonomous communities plus Ceuta and Melilla.",
+      "Each country now has one quiz card. Choose to type them or pin them on the quiz's start screen, and switch after a game.",
+      "English and local names both count, such as Bavaria or Bayern, Catalonia or Cataluña.",
+      "Old links to the click versions still work and open straight into pinning; your best scores are kept.",
+    ],
+  },
+  {
     version: "3.2.00",
     date: "2026-12-13",
     title: "States and provinces of six more countries",

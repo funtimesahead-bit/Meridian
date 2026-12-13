@@ -1,5 +1,7 @@
-// Builds src/lib/geo/subdivisions.json: the states and provinces of India,
-// Brazil, Mexico, Canada, Australia and China, for the subdivision quizzes.
+// Builds src/lib/geo/subdivisions.json: the states, provinces and regions of
+// India, Brazil, Mexico, Canada, Australia, China, Germany, France, Italy and
+// Spain, for the subdivision quizzes. France, Italy and Spain come as smaller
+// units (départements, provinces) and are merged into their regions here.
 //
 // Source: Natural Earth's ne_10m_admin_1_states_provinces.geojson
 // (https://github.com/nvkelso/natural-earth-vector, public domain).
@@ -13,7 +15,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { topology } from "topojson-server";
-import { quantize } from "topojson-client";
+import { mergeArcs, quantize } from "topojson-client";
 import { presimplify, quantile, simplify } from "topojson-simplify";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,7 +33,17 @@ const COUNTRIES = {
   CAN: ["CAN"],
   AUS: ["AUS"],
   CHN: ["CHN", "HKG", "MAC"],
+  DEU: ["DEU"],
+  FRA: ["FRA"],
+  ITA: ["ITA"],
+  ESP: ["ESP"],
 };
+
+/** Countries whose quiz units are Natural Earth's "region" field, not its units. */
+const BY_REGION = new Set(["FRA", "ITA", "ESP"]);
+
+/** Overseas regions of France, thousands of kilometres from the mainland: left out. */
+const DROP_REGIONS = new Set(["Guyane française", "Martinique", "Guadeloupe", "Réunion", "Mayotte"]);
 
 /** Pieces left out: tiny outlying territories and disputed islands. */
 const DROP = new Set([
@@ -47,6 +59,44 @@ const RENAME = {
   BRA: { "Distrito Federal": "Federal District" },
   CHN: { "Inner Mongol": "Inner Mongolia", Xizang: "Tibet" },
   IND: { "Andaman and Nicobar": "Andaman and Nicobar Islands" },
+  DEU: {
+    Bayern: "Bavaria",
+    Hessen: "Hesse",
+    Niedersachsen: "Lower Saxony",
+    "Nordrhein-Westfalen": "North Rhine-Westphalia",
+    "Rheinland-Pfalz": "Rhineland-Palatinate",
+    Sachsen: "Saxony",
+    "Sachsen-Anhalt": "Saxony-Anhalt",
+    Thüringen: "Thuringia",
+  },
+  FRA: {
+    "Provence-Alpes-Côte-d'Azur": "Provence-Alpes-Côte d'Azur",
+    Occitanie: "Occitania",
+    "Bourgogne-Franche-Comté": "Bourgogne-Franche-Comté",
+    Bretagne: "Brittany",
+    Normandie: "Normandy",
+    Corse: "Corsica",
+  },
+  ITA: {
+    "Valle d'Aosta": "Aosta Valley",
+    Piemonte: "Piedmont",
+    Lombardia: "Lombardy",
+    "Trentino-Alto Adige": "Trentino-South Tyrol",
+    Toscana: "Tuscany",
+    Sardegna: "Sardinia",
+  },
+  ESP: {
+    "Foral de Navarra": "Navarre",
+    "País Vasco": "Basque Country",
+    Aragón: "Aragon",
+    Cataluña: "Catalonia",
+    Andalucía: "Andalusia",
+    "Castilla y León": "Castile and León",
+    Valenciana: "Valencian Community",
+    "Canary Is.": "Canary Islands",
+    "Islas Baleares": "Balearic Islands",
+    "Castilla-La Mancha": "Castile-La Mancha",
+  },
 };
 
 const data = JSON.parse(readFileSync(input, "utf8"));
@@ -56,8 +106,11 @@ for (const [code, sources] of Object.entries(COUNTRIES)) {
   for (const f of data.features) {
     const p = f.properties;
     if (!sources.includes(p.adm0_a3) || !p.name || DROP.has(p.name)) continue;
-    // Hong Kong's 18 districts become one unit.
-    const name = p.adm0_a3 === "HKG" ? "Hong Kong" : RENAME[code]?.[p.name] ?? p.name;
+    if (BY_REGION.has(code) && (!p.region || DROP_REGIONS.has(p.region))) continue;
+    // Hong Kong's 18 districts become one unit; French, Italian and Spanish
+    // départements and provinces join their regions.
+    const raw = p.adm0_a3 === "HKG" ? "Hong Kong" : BY_REGION.has(code) ? p.region : p.name;
+    const name = RENAME[code]?.[raw] ?? raw;
     features.push({ type: "Feature", properties: { name }, geometry: f.geometry });
   }
   objects[code] = { type: "FeatureCollection", features };
@@ -84,9 +137,8 @@ for (const code of Object.keys(objects)) {
       merged.push(list[0]);
       continue;
     }
-    // Keep the arcs: rebuild as one MultiPolygon of every part's polygons.
-    const polygons = list.flatMap((g) => (g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : []));
-    merged.push({ type: "MultiPolygon", arcs: polygons, properties: { name } });
+    // Dissolve the shared borders inside the unit, keeping only its outline.
+    merged.push({ ...mergeArcs(topo, list), properties: { name } });
   }
   topo.objects[code].geometries = merged;
   const names = merged.map((g) => g.properties.name).sort();

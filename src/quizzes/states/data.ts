@@ -1,8 +1,9 @@
 import type { SubdivisionCountry } from "@/lib/geo/subdivisions";
 import { US_STATES } from "@/quizzes/flags/data";
 
-/* State and province quizzes: type every one onto a blank map ("name"), or
-   click each one as it is named ("find"). One pair per country. */
+/* State, province and region quizzes, one per country. Each can be played
+   two ways, chosen on the quiz page: type every one onto a blank map
+   ("name"), or click each one as it is named ("find"). */
 
 export type Region = {
   /** "USA" uses the US history map's state boundaries; the rest Natural Earth. */
@@ -16,11 +17,14 @@ export type Region = {
   aliases: Record<string, string[]>;
 };
 
+export type StateMode = "name" | "find";
+
 export type StateQuiz = {
   slug: string;
+  /** The older address of the click version; it opens the same quiz in that mode. */
+  findSlug: string;
   title: string;
   blurb: string;
-  mode: "name" | "find";
   region: Region;
 };
 
@@ -121,41 +125,106 @@ export const REGIONS: Region[] = [
       Tasmania: ["TAS"],
     },
   },
+  {
+    code: "DEU",
+    country: "Germany",
+    one: "state",
+    many: "states of Germany",
+    aliases: {
+      Bavaria: ["Bayern"],
+      Hesse: ["Hessen"],
+      "Lower Saxony": ["Niedersachsen"],
+      "North Rhine-Westphalia": ["Nordrhein-Westfalen", "NRW"],
+      "Rhineland-Palatinate": ["Rheinland-Pfalz"],
+      Saxony: ["Sachsen"],
+      "Saxony-Anhalt": ["Sachsen-Anhalt"],
+      Thuringia: ["Thüringen", "Thuringen"],
+      "Mecklenburg-Vorpommern": ["Mecklenburg-Western Pomerania", "Mecklenburg"],
+      "Baden-Württemberg": ["Baden-Wurttemberg", "Baden Wuerttemberg"],
+    },
+  },
+  {
+    code: "FRA",
+    country: "France",
+    one: "region",
+    many: "regions of mainland France",
+    aliases: {
+      "Provence-Alpes-Côte d'Azur": ["PACA", "Provence", "Provence-Alpes-Cote d'Azur"],
+      Occitania: ["Occitanie"],
+      "Bourgogne-Franche-Comté": ["Burgundy-Franche-Comté", "Burgundy-Franche-Comte"],
+      Brittany: ["Bretagne"],
+      Normandy: ["Normandie"],
+      Corsica: ["Corse"],
+      "Centre-Val de Loire": ["Centre"],
+      "Île-de-France": ["Ile de France", "Paris region"],
+      "Auvergne-Rhône-Alpes": ["Auvergne-Rhone-Alpes"],
+    },
+  },
+  {
+    code: "ITA",
+    country: "Italy",
+    one: "region",
+    many: "regions of Italy",
+    aliases: {
+      "Aosta Valley": ["Valle d'Aosta", "Aosta"],
+      Piedmont: ["Piemonte"],
+      Lombardy: ["Lombardia"],
+      "Trentino-South Tyrol": ["Trentino-Alto Adige", "Trentino", "South Tyrol"],
+      Tuscany: ["Toscana"],
+      Sardinia: ["Sardegna"],
+      Sicily: ["Sicilia"],
+      Apulia: ["Puglia"],
+      Marche: ["Marches"],
+      "Friuli-Venezia Giulia": ["Friuli"],
+    },
+  },
+  {
+    code: "ESP",
+    country: "Spain",
+    one: "region",
+    many: "autonomous communities and cities of Spain",
+    aliases: {
+      Navarre: ["Navarra"],
+      "Basque Country": ["Pais Vasco", "Euskadi"],
+      Aragon: ["Aragón"],
+      Catalonia: ["Cataluña", "Catalunya", "Cataluna"],
+      Andalusia: ["Andalucía", "Andalucia"],
+      "Castile and León": ["Castilla y León", "Castilla y Leon", "Castile and Leon"],
+      "Valencian Community": ["Valencia", "Comunidad Valenciana", "Valencian Country"],
+      "Canary Islands": ["Canarias", "Canaries"],
+      "Balearic Islands": ["Baleares", "Islas Baleares", "Balearics"],
+      "Castile-La Mancha": ["Castilla-La Mancha", "La Mancha"],
+      Madrid: ["Community of Madrid", "Comunidad de Madrid"],
+      Murcia: ["Region of Murcia"],
+    },
+  },
 ];
 
-/** Slug word and card title for each country's pair of quizzes. */
-const NAMING: Record<Region["code"], { slug: string; name: string; find: string; findSlug: string }> = {
-  USA: { slug: "us-states", name: "US States", find: "Find the State", findSlug: "find-us-states" },
-  CAN: { slug: "provinces-of-canada", name: "Provinces of Canada", find: "Find the Province: Canada", findSlug: "find-provinces-of-canada" },
-  MEX: { slug: "states-of-mexico", name: "States of Mexico", find: "Find the State: Mexico", findSlug: "find-states-of-mexico" },
-  BRA: { slug: "states-of-brazil", name: "States of Brazil", find: "Find the State: Brazil", findSlug: "find-states-of-brazil" },
-  IND: { slug: "states-of-india", name: "States of India", find: "Find the State: India", findSlug: "find-states-of-india" },
-  CHN: { slug: "provinces-of-china", name: "Provinces of China", find: "Find the Province: China", findSlug: "find-provinces-of-china" },
-  AUS: { slug: "states-of-australia", name: "States of Australia", find: "Find the State: Australia", findSlug: "find-states-of-australia" },
+/** Address, title and older click-version address for each country's quiz. */
+const NAMING: Record<Region["code"], { slug: string; title: string; findSlug: string }> = {
+  USA: { slug: "us-states", title: "US States", findSlug: "find-us-states" },
+  CAN: { slug: "provinces-of-canada", title: "Provinces of Canada", findSlug: "find-provinces-of-canada" },
+  MEX: { slug: "states-of-mexico", title: "States of Mexico", findSlug: "find-states-of-mexico" },
+  BRA: { slug: "states-of-brazil", title: "States of Brazil", findSlug: "find-states-of-brazil" },
+  IND: { slug: "states-of-india", title: "States of India", findSlug: "find-states-of-india" },
+  CHN: { slug: "provinces-of-china", title: "Provinces of China", findSlug: "find-provinces-of-china" },
+  AUS: { slug: "states-of-australia", title: "States of Australia", findSlug: "find-states-of-australia" },
+  DEU: { slug: "states-of-germany", title: "States of Germany", findSlug: "find-states-of-germany" },
+  FRA: { slug: "regions-of-france", title: "Regions of France", findSlug: "find-regions-of-france" },
+  ITA: { slug: "regions-of-italy", title: "Regions of Italy", findSlug: "find-regions-of-italy" },
+  ESP: { slug: "regions-of-spain", title: "Regions of Spain", findSlug: "find-regions-of-spain" },
 };
 
-export const STATE_QUIZZES: StateQuiz[] = REGIONS.flatMap((region) => {
-  const n = NAMING[region.code];
-  return [
-    {
-      slug: n.slug,
-      title: n.name,
-      blurb: `Name all the ${region.many} on a blank map.`,
-      mode: "name" as const,
-      region,
-    },
-    {
-      slug: n.findSlug,
-      title: n.find,
-      blurb: `Click each named ${region.one} of ${region.country} on the map.`,
-      mode: "find" as const,
-      region,
-    },
-  ];
-});
+export const STATE_QUIZZES: StateQuiz[] = REGIONS.map((region) => ({
+  ...NAMING[region.code],
+  blurb: `Name or find all the ${region.many} on a blank map.`,
+  region,
+}));
 
 export { US_STATES };
 
-export function findStateQuiz(slug: string): StateQuiz | undefined {
-  return STATE_QUIZZES.find((quiz) => quiz.slug === slug);
+/** A quiz by either of its addresses, with the mode that address opens in. */
+export function findStateQuiz(slug: string): (StateQuiz & { mode: StateMode }) | undefined {
+  const quiz = STATE_QUIZZES.find((q) => q.slug === slug || q.findSlug === slug);
+  return quiz && { ...quiz, mode: quiz.findSlug === slug ? "find" : "name" };
 }

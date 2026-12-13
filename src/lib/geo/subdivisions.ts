@@ -4,10 +4,11 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from
 import type { GeometryCollection, Topology } from "topojson-specification";
 import data from "./subdivisions.json";
 
-/* States and provinces of India, Brazil, Mexico, Canada, Australia and China,
-   from Natural Earth (public domain). Built by scripts/build-subdivisions.mjs. */
+/* States, provinces and regions of India, Brazil, Mexico, Canada, Australia,
+   China, Germany, France, Italy and Spain, from Natural Earth (public domain).
+   Built by scripts/build-subdivisions.mjs. */
 
-export type SubdivisionCountry = "IND" | "BRA" | "MEX" | "CAN" | "AUS" | "CHN";
+export type SubdivisionCountry = "IND" | "BRA" | "MEX" | "CAN" | "AUS" | "CHN" | "DEU" | "FRA" | "ITA" | "ESP";
 
 export type Area = Feature<Polygon | MultiPolygon, { name: string }>;
 

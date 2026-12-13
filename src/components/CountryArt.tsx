@@ -1,6 +1,6 @@
-import { geoAzimuthalEqualArea, geoCentroid, geoPath } from "d3-geo";
+import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
+import type { Feature, FeatureCollection, Geometry, Polygon } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countries110 from "world-atlas/countries-110m.json";
 
@@ -19,7 +19,12 @@ const H = 160;
 export function CountryArt({ name }: { name: string }) {
   const country = ALL.features.find((f) => f.properties.name === name) as Feature<Geometry> | undefined;
   if (!country) return null;
-  const [lon, lat] = geoCentroid(country);
+  // Frame the main landmass, so France is not shrunk to fit French Guiana.
+  const g = country.geometry;
+  const pieces: Polygon[] =
+    g.type === "Polygon" ? [g] : g.type === "MultiPolygon" ? g.coordinates.map((coordinates) => ({ type: "Polygon", coordinates })) : [];
+  const main = pieces.reduce<Polygon | null>((best, p) => (!best || geoArea(p) > geoArea(best) ? p : best), null) ?? country;
+  const [lon, lat] = geoCentroid(main);
   const projection = geoAzimuthalEqualArea()
     .rotate([-lon, -lat])
     .clipAngle(60)
@@ -28,7 +33,7 @@ export function CountryArt({ name }: { name: string }) {
         [20, 14],
         [W - 20, H - 14],
       ],
-      country,
+      main,
     );
   const path = geoPath(projection).digits(1);
   return (

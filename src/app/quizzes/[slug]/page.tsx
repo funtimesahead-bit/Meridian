@@ -12,7 +12,10 @@ import { STATE_QUIZZES, findStateQuiz } from "@/quizzes/states/data";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return [...COUNTRY_QUIZZES, ...CITY_QUIZZES, ...FLAG_QUIZZES, ...CAPITAL_QUIZZES, ...FIND_QUIZZES, ...STATE_QUIZZES, ...COUNTRY_RANK_QUIZZES, ...NAME_FLAG_QUIZZES].map((quiz) => ({ slug: quiz.slug }));
+  return [...COUNTRY_QUIZZES, ...CITY_QUIZZES, ...FLAG_QUIZZES, ...CAPITAL_QUIZZES, ...FIND_QUIZZES, ...STATE_QUIZZES, ...COUNTRY_RANK_QUIZZES, ...NAME_FLAG_QUIZZES]
+    .map((quiz) => ({ slug: quiz.slug }))
+    // The click versions of the state quizzes keep their own addresses.
+    .concat(STATE_QUIZZES.map((quiz) => ({ slug: quiz.findSlug })));
 }
 
 export const dynamicParams = false;
