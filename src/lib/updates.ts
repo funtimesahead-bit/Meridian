@@ -12,6 +12,15 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.4.00",
+    date: "2026-12-13",
+    title: "France's overseas regions",
+    notes: [
+      "Regions of France now includes the five overseas regions: French Guiana, Guadeloupe, Martinique, Réunion and Mayotte, for 18 in all.",
+      "They appear in boxes beside the mainland, as on a printed map, so the map stays zoomed in on France.",
+    ],
+  },
+  {
     version: "3.3.00",
     date: "2026-12-13",
     title: "Germany, France, Italy and Spain",

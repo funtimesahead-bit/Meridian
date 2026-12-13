@@ -31,6 +31,15 @@ function rewind(area: Area): Area {
   return { ...area, geometry };
 }
 
+/**
+ * Frames drawn around regions shown as insets, as closed rings of [lon, lat].
+ * France's overseas regions are moved into boxes off Brittany at build time.
+ */
+export function insetBoxes(code: SubdivisionCountry): [number, number][][] {
+  const insets = (data as unknown as { insets?: Record<string, [number, number][][]> }).insets;
+  return insets?.[code] ?? [];
+}
+
 export function subdivisions(code: SubdivisionCountry): Area[] {
   const cached = cache.get(code);
   if (cached) return cached;

@@ -147,7 +147,7 @@ export const REGIONS: Region[] = [
     code: "FRA",
     country: "France",
     one: "region",
-    many: "regions of mainland France",
+    many: "regions of France",
     aliases: {
       "Provence-Alpes-Côte d'Azur": ["PACA", "Provence", "Provence-Alpes-Cote d'Azur"],
       Occitania: ["Occitanie"],
@@ -158,6 +158,8 @@ export const REGIONS: Region[] = [
       "Centre-Val de Loire": ["Centre"],
       "Île-de-France": ["Ile de France", "Paris region"],
       "Auvergne-Rhône-Alpes": ["Auvergne-Rhone-Alpes"],
+      "French Guiana": ["Guyane", "Guyane francaise", "Guiana"],
+      "Réunion": ["Reunion", "La Reunion"],
     },
   },
   {

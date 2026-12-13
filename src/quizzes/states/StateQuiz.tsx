@@ -8,7 +8,7 @@ import MapCanvas, { type MapMarker, type MapShape, type Tone } from "@/component
 import { Hud, gameStyles as ui } from "@/components/game/GameUi";
 import { editDistance, normalize } from "@/games/name-the-city/match";
 import { unitsOn } from "@/learn/us-history/boundaries";
-import { subdivisions } from "@/lib/geo/subdivisions";
+import { insetBoxes, subdivisions } from "@/lib/geo/subdivisions";
 import { distanceKm, getFittedScene, type Scene } from "@/lib/geo/world";
 import { formatTime, saveResult, useBests, type Result } from "@/lib/scores";
 import { useStopwatch } from "@/lib/useStopwatch";
@@ -34,7 +34,14 @@ const RING_KM = 40;
 
 type Shape = Feature<Polygon | MultiPolygon>;
 type Unit = { name: string; shape: Shape; label: [number, number]; small: boolean };
-type Board = { units: Map<string, Unit>; names: string[]; keys: { name: string; keys: string[] }[]; scene: Scene | "usa" };
+type Board = {
+  units: Map<string, Unit>;
+  names: string[];
+  keys: { name: string; keys: string[] }[];
+  scene: Scene | "usa";
+  /** Frames around regions shown as insets (France's overseas regions). */
+  frames: MapShape[];
+};
 
 /** The middle of a unit's biggest piece, for labels and markers. */
 function labelOf(shape: Shape): [number, number] {
@@ -77,6 +84,14 @@ function boardFor(region: Region): Board {
     units,
     names,
     keys: names.map((name) => ({ name, keys: [name, ...(region.aliases[name] ?? [])].map(normalize) })),
+    frames:
+      region.code === "USA"
+        ? []
+        : insetBoxes(region.code).map((ring, i) => ({
+            id: `inset-${i}`,
+            style: "outline" as const,
+            geo: { type: "LineString", coordinates: ring },
+          })),
     scene:
       region.code === "USA"
         ? "usa"
@@ -343,12 +358,15 @@ export default function StateQuiz({ slug }: { slug: string }) {
     return found.has(name) ? "good" : done ? "bad" : "plain";
   };
 
-  const shapes: MapShape[] = NAMES.map((name) => ({
-    id: name,
-    geo: units.get(name)!.shape,
-    style: "region",
-    tone: toneOf(name),
-  }));
+  const shapes: MapShape[] = [
+    ...NAMES.map((name) => ({
+      id: name,
+      geo: units.get(name)!.shape,
+      style: "region" as const,
+      tone: toneOf(name),
+    })),
+    ...board.frames,
+  ];
 
   const markers: MapMarker[] = useMemo(() => {
     const list: MapMarker[] = [];
