@@ -6,6 +6,7 @@ import {
   geoAzimuthalEqualArea,
   geoAzimuthalEquidistant,
   geoArea,
+  geoCentroid,
   geoContains,
   geoNaturalEarth1,
   geoPath,
@@ -337,6 +338,71 @@ export function getScene(id: SceneId): Scene {
     },
   };
   scenes.set(id, scene);
+  return scene;
+}
+
+const fittedScenes = new Map<string, Scene>();
+
+/**
+ * A map of one country, centred on it, with the country filling the frame
+ * and its surroundings drawn around it. Used for the state and province
+ * quizzes, whose countries have no built-in scene.
+ */
+export function getFittedScene(id: string, geo: GeoPermissibleObjects): Scene {
+  const cached = fittedScenes.get(id);
+  if (cached) return cached;
+
+  const [lon, lat] = geoCentroid(geo);
+  // Work out the country's shape on this projection to size the frame to it.
+  const probe = geoAzimuthalEqualArea().rotate([-lon, -lat]).fitSize([1000, 1000], geo);
+  const [[px0, py0], [px1, py1]] = geoPath(probe).bounds(geo);
+  const boxWidth = 1000;
+  const boxHeight = Math.round(Math.min(1000, Math.max(560, (boxWidth * (py1 - py0)) / Math.max(1, px1 - px0))));
+  const bleed = 450;
+  const margin = 28;
+  const width = boxWidth + bleed * 2;
+  const height = boxHeight + bleed * 2;
+  const projection = geoAzimuthalEqualArea()
+    .rotate([-lon, -lat])
+    .clipAngle(75)
+    .fitExtent(
+      [
+        [bleed + margin, bleed + margin],
+        [bleed + boxWidth - margin, bleed + boxHeight - margin],
+      ],
+      geo,
+    )
+    .clipExtent([
+      [0, 0],
+      [width, height],
+    ]);
+  const path = geoPath(projection).digits(1);
+  const countryPaths = new Map<string, string>();
+  const scene: Scene = {
+    id,
+    width,
+    height,
+    projection,
+    path,
+    finePath: geoPath(projection),
+    landPath: path(LAND) ?? "",
+    lakesPath: path(LAKES) ?? "",
+    backdropPath: null,
+    home: [
+      [bleed, bleed],
+      [bleed + boxWidth, bleed + boxHeight],
+    ],
+    countryPath(name) {
+      let d = countryPaths.get(name);
+      if (d === undefined) {
+        const shape = COUNTRY_SHAPES.get(name);
+        d = shape ? (path(shape) ?? "") : "";
+        countryPaths.set(name, d);
+      }
+      return d;
+    },
+  };
+  fittedScenes.set(id, scene);
   return scene;
 }
 

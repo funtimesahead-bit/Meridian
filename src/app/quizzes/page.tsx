@@ -10,10 +10,24 @@ import { FLAG_QUIZZES, findFlagQuiz } from "@/quizzes/flags/data";
 import { CAPITAL_QUIZZES, findCapitalQuiz } from "@/quizzes/capitals/data";
 import { FIND_QUIZZES } from "@/quizzes/find/data";
 import { STATE_QUIZZES } from "@/quizzes/states/data";
+import { CountryArt } from "@/components/CountryArt";
+import { subdivisions, type SubdivisionCountry } from "@/lib/geo/subdivisions";
 import { NAME_FLAG_QUIZZES } from "@/quizzes/name-flag/data";
 import { COUNTRY_RANK_QUIZZES } from "@/quizzes/cities/data";
 
 const STATE_CAPITALS = findCapitalQuiz("capitals-of-us-states")!;
+
+/** Each country's name in the map file, for its card picture. */
+const ART_NAME: Record<string, string> = {
+  CAN: "Canada",
+  MEX: "Mexico",
+  BRA: "Brazil",
+  IND: "India",
+  CHN: "China",
+  AUS: "Australia",
+};
+
+const unitCount = (code: "USA" | SubdivisionCountry) => (code === "USA" ? 50 : subdivisions(code).length);
 const STATE_FLAGS = findFlagQuiz("flags-of-us-states")!;
 
 export const metadata: Metadata = { title: "Quizzes" };
@@ -34,7 +48,7 @@ export default function QuizzesPage() {
 
       <nav className="jump-nav" aria-label="Quiz sections">
         <a href="#countries">Countries</a>
-        <a href="#us-states">US States</a>
+        <a href="#states">States and Provinces</a>
         <a href="#find">Find the Country</a>
         <a href="#capitals">Capitals</a>
         <a href="#flags">Flags</a>
@@ -91,18 +105,18 @@ export default function QuizzesPage() {
         ))}
       </div>
 
-      <h2 className="section-title" id="us-states">US States</h2>
-      <p className="section-note">All 50 states: names, positions, capitals and flags.</p>
+      <h2 className="section-title" id="states">States and Provinces</h2>
+      <p className="section-note">Type every state or province onto a blank map, or click each one as it is named.</p>
       <div className="card-grid">
-        {STATE_QUIZZES.map((quiz) => (
+        {STATE_QUIZZES.filter((q) => q.region.code === "USA").map((quiz) => (
           <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
             <div className="game-card__art">
-              <ContinentArt scene="usa" />
+              {quiz.region.code === "USA" ? <ContinentArt scene="usa" /> : <CountryArt name={ART_NAME[quiz.region.code]} />}
             </div>
             <div className="game-card__body">
               <h2 className="game-card__title">{quiz.title}</h2>
               <div className="tag-row">
-                <span className="tag">50 states</span>
+                <span className="tag">{unitCount(quiz.region.code)} answers</span>
                 <span className="tag">{quiz.mode === "find" ? "Clicking" : "Typing"}</span>
               </div>
               <div className="game-card__foot">
@@ -144,6 +158,24 @@ export default function QuizzesPage() {
             </div>
           </div>
         </Link>
+        {STATE_QUIZZES.filter((q) => q.region.code !== "USA").map((quiz) => (
+          <Link key={quiz.slug} href={`/quizzes/${quiz.slug}`} className="game-card">
+            <div className="game-card__art">
+              {quiz.region.code === "USA" ? <ContinentArt scene="usa" /> : <CountryArt name={ART_NAME[quiz.region.code]} />}
+            </div>
+            <div className="game-card__body">
+              <h2 className="game-card__title">{quiz.title}</h2>
+              <div className="tag-row">
+                <span className="tag">{unitCount(quiz.region.code)} answers</span>
+                <span className="tag">{quiz.mode === "find" ? "Clicking" : "Typing"}</span>
+              </div>
+              <div className="game-card__foot">
+                <GameBest scoreKey={`quiz-${quiz.slug}`} showSetup={false} percent={quiz.mode === "find"} />
+                <span className="play-pill">Start</span>
+              </div>
+            </div>
+          </Link>
+        ))}
       </div>
 
       <h2 className="section-title" id="find">Find the Country</h2>

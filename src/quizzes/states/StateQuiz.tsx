@@ -2,41 +2,44 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { geoCentroid, geoContains, geoArea } from "d3-geo";
-import type { Polygon } from "geojson";
+import { geoArea, geoCentroid, geoContains } from "d3-geo";
+import type { Feature, MultiPolygon, Polygon } from "geojson";
 import MapCanvas, { type MapMarker, type MapShape, type Tone } from "@/components/map/MapCanvas";
 import { Hud, gameStyles as ui } from "@/components/game/GameUi";
 import { editDistance, normalize } from "@/games/name-the-city/match";
-import { unitsOn, type Unit } from "@/learn/us-history/boundaries";
-import { distanceKm } from "@/lib/geo/world";
+import { unitsOn } from "@/learn/us-history/boundaries";
+import { subdivisions } from "@/lib/geo/subdivisions";
+import { distanceKm, getFittedScene, type Scene } from "@/lib/geo/world";
 import { formatTime, saveResult, useBests, type Result } from "@/lib/scores";
 import { useStopwatch } from "@/lib/useStopwatch";
 import countryStyles from "@/quizzes/countries/CountryQuiz.module.css";
 import flagStyles from "@/quizzes/flags/FlagQuiz.module.css";
 import findStyles from "@/quizzes/find/FindQuiz.module.css";
-import { STATE_ALIASES, US_STATES, findStateQuiz } from "./data";
+import { US_STATES, findStateQuiz, type Region } from "./data";
 
-/* The two US state quizzes: type all 50 ("name"), or click the state that is
-   named ("find"). Both draw the states from today's boundaries. */
+/* State and province quizzes for any country: type them all ("name"), or
+   click each one as it is named ("find"). */
 
 type Phase = "ready" | "playing" | "done";
 
 const TRIES = 3;
 const CREDIT = [1, 2 / 3, 1 / 3];
 const REVEAL_MS = 1800;
-/** A click this close to a state (on water or just over a border) still counts as it. */
+/** A click this close to a unit (on water or just over a border) still counts as it. */
 const NEAR_KM = 25;
+/** Units smaller than this (in steradians, about 1,600 km²) get a ring so they can be seen and clicked. */
+const SMALL_AREA = 4e-5;
+/** A click this close to a small unit's ring counts as that unit. */
+const RING_KM = 40;
 
-/** Today's 50 states, by name. */
-const STATES: Map<string, Unit> = (() => {
-  const units = unitsOn(20250101).filter((u) => u.properties.t === "s");
-  const byName = new Map(units.map((u) => [u.properties.n, u]));
-  return new Map(US_STATES.flatMap((name) => (byName.get(name) ? [[name, byName.get(name)!] as const] : [])));
-})();
+type Shape = Feature<Polygon | MultiPolygon>;
+type Unit = { name: string; shape: Shape; label: [number, number]; small: boolean };
+type Board = { units: Map<string, Unit>; names: string[]; keys: { name: string; keys: string[] }[]; scene: Scene | "usa" };
 
-/** The middle of a state's biggest piece, for labels and the answer marker. */
-function labelOf(unit: Unit): [number, number] {
-  const polys = unit.geometry.type === "Polygon" ? [unit.geometry.coordinates] : unit.geometry.coordinates;
+/** The middle of a unit's biggest piece, for labels and markers. */
+function labelOf(shape: Shape): [number, number] {
+  const g = shape.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
   let best: Polygon | null = null;
   let bestArea = -1;
   for (const coordinates of polys) {
@@ -47,27 +50,61 @@ function labelOf(unit: Unit): [number, number] {
       best = polygon;
     }
   }
-  return geoCentroid(best ?? unit) as [number, number];
+  return geoCentroid(best ?? shape) as [number, number];
 }
 
-/** Rough distance from a point to a state's outline, from its vertices. */
-function nearKm(unit: Unit, lon: number, lat: number): number {
-  const polys = unit.geometry.type === "Polygon" ? [unit.geometry.coordinates] : unit.geometry.coordinates;
+const boards = new Map<string, Board>();
+
+/** Every unit of a region, its typed names, and the map to draw them on. */
+function boardFor(region: Region): Board {
+  const cached = boards.get(region.code);
+  if (cached) return cached;
+  let list: { name: string; shape: Shape }[];
+  if (region.code === "USA") {
+    const states = unitsOn(20250101).filter((u) => u.properties.t === "s");
+    const byName = new Map(states.map((u) => [u.properties.n, u]));
+    list = US_STATES.flatMap((name) => (byName.get(name) ? [{ name, shape: byName.get(name)! as Shape }] : []));
+  } else {
+    list = subdivisions(region.code)
+      .map((a) => ({ name: a.properties.name, shape: a as Shape }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const units = new Map(
+    list.map(({ name, shape }) => [name, { name, shape, label: labelOf(shape), small: geoArea(shape) < SMALL_AREA }]),
+  );
+  const names = [...units.keys()];
+  const board: Board = {
+    units,
+    names,
+    keys: names.map((name) => ({ name, keys: [name, ...(region.aliases[name] ?? [])].map(normalize) })),
+    scene:
+      region.code === "USA"
+        ? "usa"
+        : getFittedScene(`subdivisions-${region.code}`, { type: "FeatureCollection", features: list.map((u) => u.shape) }),
+  };
+  boards.set(region.code, board);
+  return board;
+}
+
+/** Rough distance from a point to a unit's outline, from its vertices. */
+function nearKm(shape: Shape, lon: number, lat: number): number {
+  const g = shape.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
   let best = Infinity;
   for (const poly of polys) for (const ring of poly) for (const [x, y] of ring) best = Math.min(best, distanceKm(lon, lat, x, y));
   return best;
 }
 
-function stateAt(lon: number, lat: number, exclude?: string): string | null {
-  for (const [name, unit] of STATES) if (geoContains(unit, [lon, lat])) return name;
+function unitAt(board: Board, lon: number, lat: number): string | null {
+  for (const unit of board.units.values()) if (geoContains(unit.shape, [lon, lat])) return unit.name;
   let best: string | null = null;
-  let bestKm = NEAR_KM;
-  for (const [name, unit] of STATES) {
-    if (name === exclude) continue;
-    const km = nearKm(unit, lon, lat);
-    if (km < bestKm) {
+  let bestKm = Infinity;
+  for (const unit of board.units.values()) {
+    const ring = unit.small ? distanceKm(lon, lat, unit.label[0], unit.label[1]) : Infinity;
+    const km = Math.min(ring <= RING_KM ? ring : Infinity, nearKm(unit.shape, lon, lat));
+    if (km < bestKm && (km <= NEAR_KM || ring <= RING_KM)) {
       bestKm = km;
-      best = name;
+      best = unit.name;
     }
   }
   return best;
@@ -89,14 +126,15 @@ function allowedTypos(length: number): number {
 }
 
 const pct = (value: number) => `${Math.round(value * 100)}%`;
-
-const NAMES = [...STATES.keys()];
-const KEYS = NAMES.map((name) => ({ name, keys: [name, ...(STATE_ALIASES[name] ?? [])].map(normalize) }));
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type Outcome = { credit: number; wrong: number };
 
 export default function StateQuiz({ slug }: { slug: string }) {
   const quiz = findStateQuiz(slug)!;
+  const region = quiz.region;
+  const board = useMemo(() => boardFor(region), [region]);
+  const { units, names: NAMES, keys: KEYS } = board;
   const finding = quiz.mode === "find";
   const gameKey = `quiz-${quiz.slug}`;
   const total = NAMES.length;
@@ -213,7 +251,7 @@ export default function StateQuiz({ slug }: { slug: string }) {
     }
     if (bestName) accept(bestName);
     else {
-      setNotice(`“${guess.trim()}” isn't a US state.`);
+      setNotice(`“${guess.trim()}” isn't one of the ${region.many}.`);
       setShaking(true);
     }
   };
@@ -238,15 +276,15 @@ export default function StateQuiz({ slug }: { slug: string }) {
 
   const pick = (lon: number, lat: number) => {
     if (phase !== "playing" || giving || !target) return;
-    const clicked = stateAt(lon, lat);
-    const nearTarget = !clicked || clicked === target ? false : nearKm(STATES.get(target)!, lon, lat) < 12;
+    const clicked = unitAt(board, lon, lat);
+    const nearTarget = !clicked || clicked === target ? false : nearKm(units.get(target)!.shape, lon, lat) < 12;
     if (clicked === target || nearTarget) {
       setNotice(null);
       settle(target, { credit: CREDIT[wrong], wrong });
       return;
     }
     if (!clicked) {
-      setNotice("That’s not a state. Clicks off the map don’t count as a try.");
+      setNotice(`That’s not a ${region.one}. Clicks off the map don’t count as a try.`);
       return;
     }
     if (outcomes.has(clicked)) {
@@ -287,7 +325,7 @@ export default function StateQuiz({ slug }: { slug: string }) {
 
   const shapes: MapShape[] = NAMES.map((name) => ({
     id: name,
-    geo: STATES.get(name)!,
+    geo: units.get(name)!.shape,
     style: "region",
     tone: toneOf(name),
   }));
@@ -301,16 +339,33 @@ export default function StateQuiz({ slug }: { slug: string }) {
       : done
         ? NAMES
         : [...found];
+    const shown = new Set(labelled);
+    // Small units get a ring, so they can be seen and clicked.
+    for (const unit of units.values()) {
+      if (!unit.small || shown.has(unit.name)) continue;
+      const [lon, lat] = unit.label;
+      list.push({ id: `ring-${unit.name}`, lon, lat, size: 5, shape: "slot", tone: "dim" });
+    }
     for (const name of labelled) {
-      const [lon, lat] = labelOf(STATES.get(name)!);
-      list.push({ id: name, lon, lat, size: 1.5, tone: "plain", label: name, labelOnHover: !done });
+      const unit = units.get(name)!;
+      const [lon, lat] = unit.label;
+      list.push({
+        id: name,
+        lon,
+        lat,
+        size: unit.small ? 5 : 1.5,
+        tone: unit.small ? toneOf(name) : "plain",
+        label: name,
+        labelOnHover: !done,
+      });
     }
     if (finding && giving && target) {
-      const [lon, lat] = labelOf(STATES.get(target)!);
+      const [lon, lat] = units.get(target)!.label;
       list.push({ id: "answer", lon, lat, size: 6, tone: "accent", pulse: true, label: target });
     }
     return list;
-  }, [finding, done, outcomes, found, giving, target]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finding, done, outcomes, found, giving, target, units, flash]);
 
   const missedFind = [...outcomes.entries()].filter(([, o]) => o.credit === 0).map(([n]) => n);
   const missedName = NAMES.filter((n) => !found.has(n));
@@ -326,7 +381,7 @@ export default function StateQuiz({ slug }: { slug: string }) {
           stats={
             finding
               ? [
-                  { label: "State", value: `${Math.min(answered + (phase === "playing" ? 1 : 0), total)}/${total}` },
+                  { label: capital(region.one.split(" ")[0]), value: `${Math.min(answered + (phase === "playing" ? 1 : 0), total)}/${total}` },
                   { label: "Accuracy", value: answered ? pct(accuracy) : "–" },
                   { label: "Time", value: formatTime(clock.elapsed) },
                   ...(best ? [{ label: "Best", value: `${best.score}% · ${formatTime(best.timeMs)}` }] : []),
@@ -376,8 +431,8 @@ export default function StateQuiz({ slug }: { slug: string }) {
                       {finding
                         ? `${summary.result.score}% accuracy`
                         : summary.result.score === total
-                          ? "All 50 states"
-                          : `${summary.result.score} of 50 states`}
+                          ? `All ${total}`
+                          : `${summary.result.score} of ${total}`}
                     </strong>
                     <span className={ui.revealCountry}>
                       in {formatTime(summary.result.timeMs)}
@@ -389,7 +444,7 @@ export default function StateQuiz({ slug }: { slug: string }) {
                     {summary.previousBest
                       ? summary.isBest
                         ? "New personal best"
-                        : `Your best is ${finding ? `${summary.previousBest.score}%` : `${summary.previousBest.score}/50`} in ${formatTime(summary.previousBest.timeMs)}`
+                        : `Your best is ${finding ? `${summary.previousBest.score}%` : `${summary.previousBest.score}/${total}`} in ${formatTime(summary.previousBest.timeMs)}`
                       : "First run saved as your best"}
                   </div>
                 </div>
@@ -404,25 +459,27 @@ export default function StateQuiz({ slug }: { slug: string }) {
 
       <div className={countryStyles.mapWrap} onMouseDown={(event) => event.preventDefault()}>
         <MapCanvas
-          scene="usa"
+          scene={board.scene}
+          tall={region.code !== "USA"}
           shapes={shapes}
           markers={markers}
           onPick={finding && phase === "playing" ? pick : undefined}
-          ariaLabel={finding ? "Map of the US states. Click the named state." : "Blank map of the US states"}
+          ariaLabel={finding ? `Map of the ${region.many}. Click the one that is named.` : `Blank map of the ${region.many}`}
         />
         {phase === "ready" && (
           <div className={countryStyles.cover}>
             <p>
               {finding ? (
                 <>
-                  A state is named; click it on the map. All <strong>50</strong> come up once each,
-                  with {TRIES} tries per state: the first counts in full, each miss for less, and
-                  after the third the answer is shown.
+                  Each {region.one} is named in turn; click it on the map. All{" "}
+                  <strong>{total}</strong> come up once, with {TRIES} tries each: the first counts in
+                  full, each miss for less, and after the third the answer is shown. Small ones are
+                  ringed, and you can zoom in.
                 </>
               ) : (
                 <>
-                  Name all <strong>50</strong> US states. Type them in any order; each fills in on
-                  the map. The stopwatch starts when you do, and there is no time limit.
+                  Name all <strong>{total}</strong> {region.many}. Type them in any order; each
+                  fills in on the map. The stopwatch starts when you do, and there is no time limit.
                 </>
               )}
             </p>
@@ -455,8 +512,8 @@ export default function StateQuiz({ slug }: { slug: string }) {
                 onAnimationEnd={() => setShaking(false)}
                 value={guess}
                 onChange={(e) => onType(e.target.value)}
-                placeholder={phase === "playing" ? "Type a state" : "Press Start to begin"}
-                aria-label="Type a state"
+                placeholder={phase === "playing" ? `Type a ${region.one}` : "Press Start to begin"}
+                aria-label={`Type a ${region.one}`}
                 disabled={phase !== "playing"}
                 autoComplete="off"
                 autoCorrect="off"
@@ -472,7 +529,7 @@ export default function StateQuiz({ slug }: { slug: string }) {
                   Got <strong>{lastFound}</strong>. {total - found.size} to go.
                 </span>
               ) : (
-                <span>States fill in as soon as you type them. Small typos count after Enter.</span>
+                <span>Each one fills in as soon as you type it. Small typos count after Enter.</span>
               )}
             </div>
           </form>

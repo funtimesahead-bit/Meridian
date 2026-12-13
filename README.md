@@ -43,6 +43,7 @@ New games go in `src/lib/games.ts`; each release gets an entry in
 ## Data and licences
 
 - Country outlines: Natural Earth (public domain) via world-atlas
+- States and provinces outside the US: Natural Earth admin-1 (public domain)
 - Cities and country facts: GeoNames (CC BY 4.0)
 - US historical boundaries: Newberry Library (CC BY-NC-SA 4.0)
 - Europe historical borders: historical-basemaps (GPL-3.0) and CShapes 2.0 (GPL)

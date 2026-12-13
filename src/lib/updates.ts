@@ -12,6 +12,18 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "3.2.00",
+    date: "2026-12-13",
+    title: "States and provinces of six more countries",
+    notes: [
+      "New quizzes for the states and provinces of India, Brazil, Mexico, Canada, Australia and China.",
+      "Each country has two: type every one onto a blank map, or click each one as it's named (three tries each, scored on accuracy).",
+      "India includes its union territories; China its autonomous regions, municipalities, Hong Kong and Macau.",
+      "Very small ones, like Delhi, Macau and Mexico City, are ringed so you can find and click them.",
+      "The US States section on the Quizzes page is now States and Provinces, with all seven countries together.",
+    ],
+  },
+  {
     version: "3.1.01",
     date: "2026-12-05",
     title: "Housekeeping",
