@@ -12,6 +12,22 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: "4.0.00",
+    date: "2026-12-17",
+    title: "Ten new quizzes, games and maps",
+    notes: [
+      "New map quizzes of Europe in 1900 and Europe in 1800, with Easy (the main states) and Hard (every state on the map, small German and Italian ones included). Type them or pin them.",
+      "New quiz, Countries of the World: all 197 on one map, typed or pinned.",
+      "New quiz, Whose Capital?: a capital is shown; type its country. Play the world or one continent.",
+      "New quiz, Name the Outline: a country's outline on its own; type which it is.",
+      "New game, Odd One Out: four countries, three share something. Spot the one that doesn't.",
+      "New game, Continent Dash: hit the continent of each country that flashes up, against the clock.",
+      "New game, Line Up: put five cities in order of population.",
+      "New in Learn, True Size: compare any two countries at their real relative size, side by side or overlaid.",
+      "New in Learn, Map Projections: the same world six ways, and what each flat map stretches or squashes.",
+    ],
+  },
+  {
     version: "3.4.00",
     date: "2026-12-13",
     title: "France's overseas regions",

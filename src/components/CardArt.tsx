@@ -9,10 +9,10 @@ const DIM_DOTS: [number, number][] = [
 const AMBER = "#f6b73c";
 const DIM = "#3a4c62";
 
-export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "borders" | "route" | "trail" | "quickfire" | "ranks" | "history" | "outline" | "capital" | "sprint" | "neighbours" | "north" | "unfurl" | "daynight" | "higher" | "distance" | "pairs" | "dossier" | "flashcards" | "atlas" }) {
+export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "borders" | "route" | "trail" | "quickfire" | "ranks" | "history" | "outline" | "capital" | "sprint" | "neighbours" | "north" | "unfurl" | "daynight" | "higher" | "distance" | "pairs" | "dossier" | "flashcards" | "atlas" | "oddone" | "dash" | "lineup" | "truesize" | "projections" }) {
   return (
     <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {kind !== "borders" && kind !== "route" && kind !== "ranks" && kind !== "history" && kind !== "outline" && kind !== "neighbours" && kind !== "unfurl" && kind !== "daynight" && kind !== "pairs" && kind !== "dossier" && kind !== "flashcards" && kind !== "atlas" &&
+      {kind !== "borders" && kind !== "route" && kind !== "ranks" && kind !== "history" && kind !== "outline" && kind !== "neighbours" && kind !== "unfurl" && kind !== "daynight" && kind !== "pairs" && kind !== "dossier" && kind !== "flashcards" && kind !== "atlas" && kind !== "oddone" && kind !== "lineup" && kind !== "truesize" && kind !== "projections" &&
         DIM_DOTS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" fill={DIM} />)}
 
       {kind === "dot" && (
@@ -328,6 +328,71 @@ export function CardArt({ kind }: { kind: "dot" | "pin" | "rings" | "ring" | "bo
           <rect x="236" y="52" width="26" height="17" fill="#3d7cc4" />
           <rect x="236" y="78" width="44" height="6" rx="3" fill="#c9d3df" />
           <rect x="236" y="92" width="34" height="6" rx="3" fill="#4ade80" />
+        </>
+      )}
+
+      {kind === "oddone" && (
+        <>
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              key={i}
+              x={44 + i * 62}
+              y={44}
+              width={50}
+              height={72}
+              rx={8}
+              fill={i === 2 ? "rgba(74, 222, 128, 0.16)" : "#18212c"}
+              stroke={i === 2 ? "#4ade80" : "#32425a"}
+            />
+          ))}
+          {[0, 1, 3].map((i) => (
+            <circle key={i} cx={69 + i * 62} cy={74} r={10} fill="#5aa9ff" />
+          ))}
+          <path d="M184 66 l10 16 h-20 z" fill="#4ade80" />
+        </>
+      )}
+
+      {kind === "dash" && (
+        <>
+          <rect x="70" y="28" width="180" height="58" rx="10" fill="#18212c" stroke="#32425a" />
+          <rect x="96" y="44" width="40" height="26" fill="#3d7cc4" />
+          <rect x="146" y="50" width="78" height="12" rx="5" fill="#e8edf2" />
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x={70 + i * 62} y={100} width={56} height={30} rx={7} fill={i === 1 ? AMBER : "#18212c"} stroke="#32425a" />
+          ))}
+        </>
+      )}
+
+      {kind === "lineup" && (
+        <>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <rect x="88" y={20 + i * 25} width="144" height="19" rx="5" fill={i < 3 ? "rgba(246, 183, 60, 0.14)" : "#18212c"} stroke={i < 3 ? AMBER : "#32425a"} />
+              <circle cx="100" cy={29.5 + i * 25} r="6" fill={i < 3 ? AMBER : "#32425a"} />
+              <rect x="114" y={26 + i * 25} width={[86, 74, 66, 58, 48][i]} height="7" rx="3" fill="#c9d3df" />
+            </g>
+          ))}
+        </>
+      )}
+
+      {kind === "truesize" && (
+        <>
+          <path d="M70 50 q30 -24 60 -6 q22 14 8 40 q-16 30 -44 26 q-30 -4 -32 -28 q-2 -18 8 -32z" fill="rgba(246, 183, 60, 0.7)" stroke={AMBER} />
+          <path d="M180 44 q40 -12 64 10 q20 20 4 46 q-18 26 -52 22 q-30 -6 -32 -34 q-2 -30 16 -44z" fill="rgba(90, 169, 255, 0.55)" stroke="#5aa9ff" />
+          <rect x="60" y="134" width="200" height="4" rx="2" fill="#32425a" />
+        </>
+      )}
+
+      {kind === "projections" && (
+        <>
+          <rect x="34" y="34" width="130" height="92" rx="4" fill="#0d2238" stroke="#32425a" />
+          <ellipse cx="226" cy="80" rx="64" ry="46" fill="#0d2238" stroke="#32425a" />
+          {[[60, 52, 6], [100, 80, 6], [140, 108, 6]].map(([x, y, r]) => (
+            <ellipse key={`${x}`} cx={x} cy={y} rx={r} ry={r * (x === 60 || x === 140 ? 1.8 : 1)} fill="rgba(239, 68, 68, 0.55)" />
+          ))}
+          {[[196, 62], [226, 80], [256, 98]].map(([x, y]) => (
+            <circle key={`${x}`} cx={x} cy={y} r={7} fill="rgba(239, 68, 68, 0.55)" />
+          ))}
         </>
       )}
 

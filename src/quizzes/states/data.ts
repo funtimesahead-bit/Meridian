@@ -6,8 +6,12 @@ import { US_STATES } from "@/quizzes/flags/data";
    ("name"), or click each one as it is named ("find"). */
 
 export type Region = {
-  /** "USA" uses the US history map's state boundaries; the rest Natural Earth. */
-  code: "USA" | SubdivisionCountry;
+  /**
+   * "USA" uses the US history map's state boundaries; EU1900 and EU1800 the
+   * Europe Through Time map (E easy, H hard); WORLD every country; the rest
+   * Natural Earth.
+   */
+  code: "USA" | SubdivisionCountry | "EU1900" | "EU1800E" | "EU1800H" | "WORLD";
   country: string;
   /** What one unit is called, for prompts ("Type a state"). */
   one: string;
@@ -26,6 +30,32 @@ export type StateQuiz = {
   title: string;
   blurb: string;
   region: Region;
+};
+
+const EUROPE_1800_ALIASES: Record<string, string[]> = {
+  "French Republic": ["France", "French First Republic"],
+  "Kingdom of Great Britain": ["Great Britain", "Britain", "England", "United Kingdom", "UK"],
+  "Kingdom of Ireland": ["Ireland"],
+  "Denmark-Norway": ["Denmark", "Norway", "Denmark Norway"],
+  "Russian Empire": ["Russia"],
+  Prussia: ["Kingdom of Prussia"],
+  "Habsburg Monarchy": ["Austria", "Habsburg Empire", "Austrian Empire", "Habsburgs", "Habsburg"],
+  "Ottoman Empire": ["Ottomans", "Turkey", "Ottoman"],
+  "Papal States": ["Papacy", "Papal", "Pope"],
+  "Kingdoms of Naples and Sicily": ["Naples", "Sicily", "Two Sicilies", "Kingdom of Naples", "Naples and Sicily"],
+  "Kingdom of Sardinia": ["Sardinia", "Piedmont", "Savoy", "Piedmont-Sardinia"],
+  Tuscany: ["Grand Duchy of Tuscany"],
+  "Batavian Republic": ["Netherlands", "Holland", "Dutch Republic", "Batavia"],
+  "Helvetic Republic": ["Switzerland", "Helvetia"],
+  "Cisalpine Republic": ["Cisalpine", "Milan", "Lombardy"],
+  "Electorate of Hanover": ["Hanover", "Hannover"],
+  Württemberg: ["Wurttemberg", "Wuerttemberg"],
+  "Mecklenburg-Schwerin": ["Schwerin"],
+  "Mecklenburg-Strelitz": ["Strelitz"],
+  "Swabian imperial states": ["Swabian states", "Swabia"],
+  "Thuringian states": ["Thuringia"],
+  "Lippe-Detmold": ["Lippe"],
+  Lübeck: ["Lubeck"],
 };
 
 export const REGIONS: Region[] = [
@@ -200,6 +230,47 @@ export const REGIONS: Region[] = [
       Murcia: ["Region of Murcia"],
     },
   },
+  {
+    code: "EU1900",
+    country: "Europe in 1900",
+    one: "state",
+    many: "states of Europe in 1900",
+    aliases: {
+      "German Empire": ["Germany", "Deutsches Reich"],
+      "Austria-Hungary": ["Austria", "Hungary", "Austro-Hungarian Empire", "Austria Hungary"],
+      "Russian Empire": ["Russia"],
+      "United Kingdom": ["UK", "Britain", "Great Britain", "England"],
+      "Ottoman Empire": ["Ottomans", "Turkey", "Ottoman"],
+      "Principality of Bulgaria": ["Bulgaria"],
+      "Bosnia and Herzegovina": ["Bosnia"],
+      "Sweden-Norway": ["Sweden", "Norway", "Sweden Norway"],
+      Netherlands: ["Holland"],
+      Italy: ["Kingdom of Italy"],
+      Greece: ["Kingdom of Greece"],
+    },
+  },
+  {
+    code: "EU1800E",
+    country: "Europe in 1800",
+    one: "state",
+    many: "main states of Europe in 1800",
+    aliases: EUROPE_1800_ALIASES,
+  },
+  {
+    code: "EU1800H",
+    country: "Europe in 1800",
+    one: "state",
+    many: "states of Europe in 1800",
+    aliases: EUROPE_1800_ALIASES,
+  },
+  {
+    code: "WORLD",
+    country: "the world",
+    one: "country",
+    many: "countries of the world",
+    // Filled in from the country list when the quiz loads.
+    aliases: {},
+  },
 ];
 
 /** Address, title and older click-version address for each country's quiz. */
@@ -215,6 +286,10 @@ const NAMING: Record<Region["code"], { slug: string; title: string; findSlug: st
   FRA: { slug: "regions-of-france", title: "Regions of France", findSlug: "find-regions-of-france" },
   ITA: { slug: "regions-of-italy", title: "Regions of Italy", findSlug: "find-regions-of-italy" },
   ESP: { slug: "regions-of-spain", title: "Regions of Spain", findSlug: "find-regions-of-spain" },
+  EU1900: { slug: "europe-1900", title: "Europe in 1900", findSlug: "find-europe-1900" },
+  EU1800E: { slug: "europe-1800", title: "Europe in 1800 (Easy)", findSlug: "find-europe-1800" },
+  EU1800H: { slug: "europe-1800-hard", title: "Europe in 1800 (Hard)", findSlug: "find-europe-1800-hard" },
+  WORLD: { slug: "countries-of-the-world", title: "Countries of the World", findSlug: "find-countries-of-the-world" },
 };
 
 export const STATE_QUIZZES: StateQuiz[] = REGIONS.map((region) => ({

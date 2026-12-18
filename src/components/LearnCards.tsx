@@ -9,10 +9,24 @@ type LearnItem = {
   title: string;
   blurb: string;
   tags: string[];
-  art: "history" | "europe" | "daynight" | "atlas" | "flashcards";
+  art: "history" | "europe" | "daynight" | "atlas" | "flashcards" | "truesize" | "projections";
 };
 
 export const LEARN: LearnItem[] = [
+  {
+    href: "/learn/true-size",
+    title: "True Size",
+    blurb: "Compare any two countries at their real relative size, side by side or overlaid.",
+    tags: ["Interactive", "Area"],
+    art: "truesize",
+  },
+  {
+    href: "/learn/map-projections",
+    title: "Map Projections",
+    blurb: "The same world drawn six ways, and what each flat map stretches or squashes.",
+    tags: ["Interactive map", "How maps work"],
+    art: "projections",
+  },
   {
     href: "/learn/atlas",
     title: "Atlas",

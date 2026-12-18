@@ -7,15 +7,13 @@ import type { Feature, MultiPolygon, Polygon } from "geojson";
 import MapCanvas, { type MapMarker, type MapShape, type Tone } from "@/components/map/MapCanvas";
 import { Hud, gameStyles as ui } from "@/components/game/GameUi";
 import { editDistance, normalize } from "@/games/name-the-city/match";
-import { unitsOn } from "@/learn/us-history/boundaries";
-import { insetBoxes, subdivisions } from "@/lib/geo/subdivisions";
-import { distanceKm, getFittedScene, type Scene } from "@/lib/geo/world";
+import { distanceKm, getFittedScene, type Scene, type SceneId } from "@/lib/geo/world";
 import { formatTime, saveResult, useBests, type Result } from "@/lib/scores";
 import { useStopwatch } from "@/lib/useStopwatch";
 import countryStyles from "@/quizzes/countries/CountryQuiz.module.css";
 import flagStyles from "@/quizzes/flags/FlagQuiz.module.css";
 import findStyles from "@/quizzes/find/FindQuiz.module.css";
-import { US_STATES, findStateQuiz, type Region, type StateMode } from "./data";
+import { US_STATES, findStateQuiz, type Region, type StateMode, type StateQuiz as Quiz } from "./data";
 
 /* State and province quizzes for any country: type them all ("name"), or
    click each one as it is named ("find"). */
@@ -38,9 +36,11 @@ type Board = {
   units: Map<string, Unit>;
   names: string[];
   keys: { name: string; keys: string[] }[];
-  scene: Scene | "usa";
+  scene: Scene | SceneId;
   /** Frames around regions shown as insets (France's overseas regions). */
   frames: MapShape[];
+  /** Places drawn on the map but not asked (Europe 1800's small states in the easy version). */
+  context: MapShape[];
 };
 
 /** The middle of a unit's biggest piece, for labels and markers. */
@@ -62,19 +62,48 @@ function labelOf(shape: Shape): [number, number] {
 
 const boards = new Map<string, Board>();
 
-/** Every unit of a region, its typed names, and the map to draw them on. */
-function boardFor(region: Region): Board {
+/**
+ * Every unit of a region, its typed names, and the map to draw them on. Each
+ * region's map data is only loaded when its quiz is opened.
+ */
+async function loadBoard(region: Region): Promise<Board> {
   const cached = boards.get(region.code);
   if (cached) return cached;
   let list: { name: string; shape: Shape }[];
+  let context: Shape[] = [];
+  let aliases = region.aliases;
+  let frames: MapShape[] = [];
+  let scene: Scene | SceneId;
   if (region.code === "USA") {
+    const { unitsOn } = await import("@/learn/us-history/boundaries");
     const states = unitsOn(20250101).filter((u) => u.properties.t === "s");
     const byName = new Map(states.map((u) => [u.properties.n, u]));
     list = US_STATES.flatMap((name) => (byName.get(name) ? [{ name, shape: byName.get(name)! as Shape }] : []));
+    scene = "usa";
+  } else if (region.code === "EU1900" || region.code === "EU1800E" || region.code === "EU1800H") {
+    const { europeIn } = await import("./history");
+    const board =
+      region.code === "EU1900" ? europeIn(1900, "all") : europeIn(1800, region.code === "EU1800E" ? "main" : "all");
+    list = board.list;
+    context = board.context;
+    scene = "europe";
+  } else if (region.code === "WORLD") {
+    const { worldBoard } = await import("./world");
+    const board = worldBoard();
+    list = board.list;
+    aliases = board.aliases;
+    scene = "world";
   } else {
+    const { insetBoxes, subdivisions } = await import("@/lib/geo/subdivisions");
     list = subdivisions(region.code)
       .map((a) => ({ name: a.properties.name, shape: a as Shape }))
       .sort((a, b) => a.name.localeCompare(b.name));
+    frames = insetBoxes(region.code).map((ring, i) => ({
+      id: `inset-${i}`,
+      style: "outline" as const,
+      geo: { type: "LineString", coordinates: ring },
+    }));
+    scene = getFittedScene(`subdivisions-${region.code}`, { type: "FeatureCollection", features: list.map((u) => u.shape) });
   }
   const units = new Map(
     list.map(({ name, shape }) => [name, { name, shape, label: labelOf(shape), small: geoArea(shape) < SMALL_AREA }]),
@@ -83,19 +112,10 @@ function boardFor(region: Region): Board {
   const board: Board = {
     units,
     names,
-    keys: names.map((name) => ({ name, keys: [name, ...(region.aliases[name] ?? [])].map(normalize) })),
-    frames:
-      region.code === "USA"
-        ? []
-        : insetBoxes(region.code).map((ring, i) => ({
-            id: `inset-${i}`,
-            style: "outline" as const,
-            geo: { type: "LineString", coordinates: ring },
-          })),
-    scene:
-      region.code === "USA"
-        ? "usa"
-        : getFittedScene(`subdivisions-${region.code}`, { type: "FeatureCollection", features: list.map((u) => u.shape) }),
+    keys: names.map((name) => ({ name, keys: [name, ...(aliases[name] ?? [])].map(normalize) })),
+    frames,
+    context: context.map((shape, i) => ({ id: `context-${i}`, geo: shape, style: "region" as const, tone: "dim" as const })),
+    scene,
   };
   boards.set(region.code, board);
   return board;
@@ -147,8 +167,27 @@ type Outcome = { credit: number; wrong: number };
 
 export default function StateQuiz({ slug }: { slug: string }) {
   const quiz = findStateQuiz(slug)!;
+  const [board, setBoard] = useState<Board | null>(() => boards.get(quiz.region.code) ?? null);
+  useEffect(() => {
+    let cancelled = false;
+    loadBoard(quiz.region).then((b) => !cancelled && setBoard(b));
+    return () => {
+      cancelled = true;
+    };
+  }, [quiz.region]);
+  if (!board) {
+    return (
+      <div className="page loading" role="status">
+        <span className="loading__spinner" aria-hidden="true" />
+        Loading the map…
+      </div>
+    );
+  }
+  return <Game quiz={quiz} board={board} />;
+}
+
+function Game({ quiz, board }: { quiz: Quiz & { mode: StateMode }; board: Board }) {
   const region = quiz.region;
-  const board = useMemo(() => boardFor(region), [region]);
   const { units, names: NAMES, keys: KEYS } = board;
   // Opens in the mode its address asks for; the start screen can switch it.
   const [mode, setMode] = useState<StateMode>(quiz.mode);
@@ -367,6 +406,8 @@ export default function StateQuiz({ slug }: { slug: string }) {
     })),
     ...board.frames,
   ];
+  // Places on the map that are not asked go underneath.
+  shapes.unshift(...board.context);
 
   const markers: MapMarker[] = useMemo(() => {
     const list: MapMarker[] = [];

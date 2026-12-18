@@ -149,3 +149,33 @@ export const LazyAtlas = dynamic(() => import("@/learn/atlas/Atlas"), {
   ssr: false,
   loading: Loading,
 });
+
+export const LazyOneByOne = dynamic(() => import("@/quizzes/one-by-one/OneByOne"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyOddOneOut = dynamic(() => import("@/games/odd-one-out/OddOneOut"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyContinentDash = dynamic(() => import("@/games/continent-dash/ContinentDash"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyLineUp = dynamic(() => import("@/games/line-up/LineUp"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyTrueSize = dynamic(() => import("@/learn/true-size/TrueSize"), {
+  ssr: false,
+  loading: Loading,
+});
+
+export const LazyProjections = dynamic(() => import("@/learn/projections/Projections"), {
+  ssr: false,
+  loading: Loading,
+});

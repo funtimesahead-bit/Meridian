@@ -1,0 +1,169 @@
+.timer {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.timer span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 100ms linear;
+}
+
+.timer .low {
+  background: var(--bad);
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 30px 16px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  animation: pop 180ms ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0.2;
+    transform: scale(0.97);
+  }
+}
+
+.shake {
+  animation: shake 300ms ease;
+}
+
+@keyframes shake {
+  25% {
+    translate: -6px 0;
+  }
+  75% {
+    translate: 6px 0;
+  }
+}
+
+.flag {
+  height: 90px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.country {
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.feedback {
+  min-height: 1.4em;
+  text-align: center;
+  font-size: 14.5px;
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.continent {
+  position: relative;
+  height: 64px;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    border-color 100ms ease,
+    transform 100ms ease;
+}
+
+.continent:hover {
+  border-color: var(--accent);
+}
+
+.continent:active {
+  transform: scale(0.97);
+}
+
+.num {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.over {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.overKicker {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.overScore {
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.overScore :global(.mono) {
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sub {
+  color: var(--muted);
+}
+
+.missed {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.missed strong {
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 560px) {
+  .buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

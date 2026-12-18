@@ -5,7 +5,7 @@ export type GameInfo = {
   blurb: string;
   tags: string[];
   /** Which picture the card shows. */
-  art: "dot" | "pin" | "capital" | "rings" | "ring" | "route" | "sprint" | "neighbours" | "north" | "higher" | "distance" | "pairs";
+  art: "dot" | "pin" | "capital" | "rings" | "ring" | "route" | "sprint" | "neighbours" | "north" | "higher" | "distance" | "pairs" | "oddone" | "dash" | "lineup";
   /** Where the game's best scores are saved (see src/lib/scores.ts). */
   scoreKey?: string;
 };
@@ -117,5 +117,29 @@ export const GAMES: GameInfo[] = [
     tags: ["Flags", "Capitals", "Memory"],
     art: "pairs",
     scoreKey: "pairs",
+  },
+  {
+    slug: "odd-one-out",
+    title: "Odd One Out",
+    blurb: "Four countries, three of which share something. Pick the one that doesn't belong.",
+    tags: ["Countries", "Logic", "Clicking"],
+    art: "oddone",
+    scoreKey: "odd-one-out",
+  },
+  {
+    slug: "continent-dash",
+    title: "Continent Dash",
+    blurb: "Countries flash up one after another. Pick each one's continent before the minute runs out.",
+    tags: ["Countries", "Continents", "Timed"],
+    art: "dash",
+    scoreKey: "continent-dash",
+  },
+  {
+    slug: "line-up",
+    title: "Line Up",
+    blurb: "Put five cities in order of population, biggest first.",
+    tags: ["Cities", "Population", "Ordering"],
+    art: "lineup",
+    scoreKey: "line-up",
   },
 ];
